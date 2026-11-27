@@ -77,7 +77,7 @@ const AdminShell = () => {
 
     const [adminModal, setAdminModal] = useState({ isOpen: false, user: null });
     const [resetModal, setResetModal] = useState({ isOpen: false, user: null });
-    
+
     // Course Tab Modals
     const [courseModal, setCourseModal] = useState({ isOpen: false, course: null });
     const [deleteCourseModal, setDeleteCourseModal] = useState({ isOpen: false, course: null, enrollmentCount: 0 });
@@ -92,11 +92,11 @@ const AdminShell = () => {
     const [selectedCourseForLessons, setSelectedCourseForLessons] = useState('');
     const [lessons, setLessons] = useState([]);
     const [lessonModal, setLessonModal] = useState({ isOpen: false, lesson: null });
-    
+
     // Forms
     const [courseForm, setCourseForm] = useState({
-        id: '', title: '', description: '', icon: 'fas fa-code', 
-        category: 'web-development', category_label: 'Programming & Web Dev', 
+        id: '', title: '', description: '', icon: 'fas fa-code',
+        category: 'web-development', category_label: 'Programming & Web Dev',
         price: 0, is_placeholder: false, level: 'Beginner', is_visible: true
     });
 
@@ -113,7 +113,7 @@ const AdminShell = () => {
         quiz_pass_score: 70
     });
     const [deleteLessonModal, setDeleteLessonModal] = useState({ isOpen: false, lessonId: null });
-    
+
     // Enrollments States
     const [allEnrollments, setAllEnrollments] = useState([]);
     const [filteredEnrollments, setFilteredEnrollments] = useState([]);
@@ -122,29 +122,29 @@ const AdminShell = () => {
     const [enrollmentStatusFilter, setEnrollmentStatusFilter] = useState('All');
     const [currentPageEnrollments, setCurrentPageEnrollments] = useState(1);
     const enrollmentsPerPage = 25;
-    
+
     // Enrollment Modals
     const [resetEnrollmentModal, setResetEnrollmentModal] = useState({ isOpen: false, enrollment: null });
     const [removeEnrollmentModal, setRemoveEnrollmentModal] = useState({ isOpen: false, enrollment: null });
-    
+
     // Waitlist States
     const [waitlistData, setWaitlistData] = useState([]);
     const [filteredWaitlist, setFilteredWaitlist] = useState([]);
     const [waitlistSearch, setWaitlistSearch] = useState('');
     const [deleteWaitlistModal, setDeleteWaitlistModal] = useState({ isOpen: false, entry: null });
-    
+
     // Announcements States
     const [announcements, setAnnouncements] = useState([]);
     const [announcementModal, setAnnouncementModal] = useState({ isOpen: false, announcement: null });
     const [announcementForm, setAnnouncementForm] = useState({ title: '', body: '', type: 'info', is_active: true });
     const [deleteAnnouncementModal, setDeleteAnnouncementModal] = useState({ isOpen: false, announcement: null });
-    
+
     // Analytics States
     const [analyticsLoading, setAnalyticsLoading] = useState(false);
     const [enrollmentTimeData, setEnrollmentTimeData] = useState(null);
     const [coursePopularityData, setCoursePopularityData] = useState(null);
     const [completionRateData, setCompletionRateData] = useState(null);
-    
+
     // Inbox States
     const [inboxSubTab, setInboxSubTab] = useState('compose');
     const [sentNotifications, setSentNotifications] = useState([]);
@@ -203,7 +203,7 @@ const AdminShell = () => {
             const { count: enrollmentsCount } = await supabase.from('enrollments').select('*', { count: 'exact', head: true });
             const { count: completionsCount } = await supabase.from('enrollments').select('*', { count: 'exact', head: true }).eq('progress', 100);
             const { count: waitlistCount } = await supabase.from('course_waitlist').select('*', { count: 'exact', head: true });
-            
+
             const { data: activeData } = await supabase.from('enrollments').select('user_id').gt('progress', 0).lt('progress', 100);
             const activeLearners = activeData ? new Set(activeData.map(d => d.user_id)).size : '-';
 
@@ -304,7 +304,7 @@ const AdminShell = () => {
 
                 setActivityLogs(logs);
             }
-            
+
         } catch (error) {
             console.error("Error fetching dashboard stats:", error);
             setSystemHealth(prev => ({ ...prev, dbConnected: false, status: 'Degraded' }));
@@ -318,15 +318,15 @@ const AdminShell = () => {
             .from('courses')
             .select('*')
             .order('title');
-            
+
         if (error) {
             console.error("Error fetching courses:", error);
             setCourses([]);
             return;
         }
-            
+
         const { data: enrollments } = await supabase.from('enrollments').select('course_id');
-        
+
         if (fetchedCourses && enrollments) {
             const counts = {};
             enrollments.forEach(e => {
@@ -382,11 +382,11 @@ const AdminShell = () => {
             .in('id', courseIds);
 
         const profileMap = {};
-        (profilesData || []).forEach(p => { 
-            profileMap[p.id] = { 
+        (profilesData || []).forEach(p => {
+            profileMap[p.id] = {
                 email: p.email || p.full_name || 'Unknown',
                 full_name: p.full_name || 'Unknown'
-            }; 
+            };
         });
         const courseMap = {};
         (coursesDataList || []).forEach(c => { courseMap[c.id] = { title: c.title }; });
@@ -474,7 +474,7 @@ const AdminShell = () => {
     const exportWaitlistCSV = () => {
         if (filteredWaitlist.length === 0) return;
         const header = 'Email,Signed Up\n';
-        const rows = filteredWaitlist.map(w => 
+        const rows = filteredWaitlist.map(w =>
             `${w.email},${new Date(w.created_at).toLocaleDateString()}`
         ).join('\n');
         const blob = new Blob([header + rows], { type: 'text/csv' });
@@ -924,7 +924,7 @@ const AdminShell = () => {
         if (profilesError) console.error("Error fetching profiles:", profilesError);
 
         const { data: enrollments } = await supabase.from('enrollments').select('user_id');
-        
+
         if (profiles && enrollments) {
             const counts = {};
             enrollments.forEach(e => {
@@ -938,7 +938,7 @@ const AdminShell = () => {
                 if (b.is_admin !== a.is_admin) return b.is_admin ? 1 : -1;
                 return 0;
             });
-            
+
             setUsers(enhancedUsers);
         } else {
             setUsers(profiles || []);
@@ -955,18 +955,18 @@ const AdminShell = () => {
 
     const handleNewCourse = () => {
         setCourseForm({
-            id: '', title: '', description: '', icon: 'fas fa-code', 
-            category: 'web-development', category_label: 'Programming & Web Dev', 
+            id: '', title: '', description: '', icon: 'fas fa-code',
+            category: 'web-development', category_label: 'Programming & Web Dev',
             price: 0, is_placeholder: false, level: 'Beginner', is_visible: true
         });
         setCourseModal({ isOpen: true, course: null });
     };
 
     const handleEditCourse = (course) => {
-        setCourseForm({ 
-            ...course, 
-            level: course.level || 'Beginner', 
-            is_visible: course.is_visible !== false 
+        setCourseForm({
+            ...course,
+            level: course.level || 'Beginner',
+            is_visible: course.is_visible !== false
         });
         setCourseModal({ isOpen: true, course });
     };
@@ -979,7 +979,7 @@ const AdminShell = () => {
 
         const courseId = courseForm.id || courseForm.title.toLowerCase().replace(/\s+/g, '-');
         const payload = { ...courseForm, id: courseId };
-        
+
         delete payload.enrollmentCount;
 
         const { data, error } = await supabase
@@ -1036,7 +1036,7 @@ const AdminShell = () => {
             .eq('course_id', courseId)
             .order('order_index', { ascending: true })
             .order('order', { ascending: true });
-        
+
         const formattedLessons = (data || []).map((l, i) => ({
             ...l,
             order_index: typeof l.order_index === 'number' ? l.order_index : (l.order || i + 1)
@@ -1133,7 +1133,7 @@ const AdminShell = () => {
         if (isNewLesson && lessonForm.modulePlacement) {
             const moduleHeaderIndex = lessons.findIndex(l => l.id === lessonForm.modulePlacement);
             if (moduleHeaderIndex !== -1) {
-                const nextModuleIndex = lessons.findIndex((l, index) => 
+                const nextModuleIndex = lessons.findIndex((l, index) =>
                     index > moduleHeaderIndex && l.title?.toLowerCase().startsWith('module ')
                 );
 
@@ -1142,9 +1142,9 @@ const AdminShell = () => {
                 } else {
                     const nextModule = lessons[nextModuleIndex];
                     finalOrderIndex = nextModule.order_index;
-                    
+
                     const itemsToShift = lessons.filter(l => l.order_index >= finalOrderIndex);
-                    await Promise.all(itemsToShift.map(l => 
+                    await Promise.all(itemsToShift.map(l =>
                         supabase.from('lessons').update({ order_index: l.order_index + 1, order: l.order_index + 1 }).eq('id', l.id)
                     ));
                 }
@@ -1196,7 +1196,7 @@ const AdminShell = () => {
     const executeDeleteLesson = async () => {
         const targetId = deleteLessonModal.lessonId;
         if (!targetId) return;
-        
+
         const { error } = await supabase.from('lessons').delete().eq('id', targetId);
         if (error) {
             alert('Error deleting lesson: ' + error.message);
@@ -1208,7 +1208,7 @@ const AdminShell = () => {
 
     const onDragEnd = async (result) => {
         if (!result.destination) return;
-        
+
         const items = Array.from(lessons);
         const [reorderedItem] = items.splice(result.source.index, 1);
         items.splice(result.destination.index, 0, reorderedItem);
@@ -1220,7 +1220,7 @@ const AdminShell = () => {
         setLessons(updatedItems);
 
         try {
-            const updates = updatedItems.map(item => 
+            const updates = updatedItems.map(item =>
                 supabase.from('lessons').update({ order_index: item.order_index, order: item.order_index }).eq('id', item.id)
             );
             await Promise.all(updates);
@@ -1234,12 +1234,12 @@ const AdminShell = () => {
     const handleResetEnrollment = async () => {
         const target = resetEnrollmentModal.enrollment;
         if (!target) return;
-        
+
         const { error } = await supabase
             .from('enrollments')
             .update({ progress: 0, completed_lessons: [] })
             .eq('id', target.id);
-            
+
         if (error) {
             alert('Error resetting progress. Did you run the enrollments_admin_policy.sql script? Details: ' + error.message);
         } else {
@@ -1251,12 +1251,12 @@ const AdminShell = () => {
     const handleRemoveEnrollment = async () => {
         const target = removeEnrollmentModal.enrollment;
         if (!target) return;
-        
+
         const { error } = await supabase
             .from('enrollments')
             .delete()
             .eq('id', target.id);
-            
+
         if (error) {
             alert('Error removing enrollment. Did you run the enrollments_admin_policy.sql script? Details: ' + error.message);
         } else {
@@ -1269,7 +1269,7 @@ const AdminShell = () => {
     const toggleAdminStatus = async () => {
         const targetUser = adminModal.user;
         if (!targetUser) return;
-        
+
         if (targetUser.id === user.id) {
             alert("You cannot change your own admin status.");
             setAdminModal({ isOpen: false, user: null });
@@ -1277,11 +1277,11 @@ const AdminShell = () => {
         }
 
         const newStatus = !targetUser.is_admin;
-        const { error } = await supabase.rpc('toggle_admin_status', { 
-            target_user_id: targetUser.id, 
-            new_status: newStatus 
+        const { error } = await supabase.rpc('toggle_admin_status', {
+            target_user_id: targetUser.id,
+            new_status: newStatus
         });
-            
+
         if (error) {
             alert('Error updating admin status. Did you run the SQL RPC script? Details: ' + error.message);
         } else {
@@ -1327,7 +1327,7 @@ const AdminShell = () => {
         setDrawerEnrollments([]);
     };
 
-    const filteredUsers = users.filter(u => 
+    const filteredUsers = users.filter(u =>
         (u.email && u.email.toLowerCase().includes(searchQuery.toLowerCase())) ||
         (u.full_name && u.full_name.toLowerCase().includes(searchQuery.toLowerCase()))
     );
@@ -1370,9 +1370,9 @@ const AdminShell = () => {
             {/* Mobile Sidebar Toggle (Visible only on mobile) */}
             <div className="d-md-none bg-dark border-bottom border-secondary border-opacity-25 p-3 d-flex justify-content-between align-items-center position-fixed w-100 z-3" style={{ top: '70px' }}>
                 <span className="fw-bold text-info"><i className="fas fa-cogs me-2"></i>Admin</span>
-                <select 
-                    className="form-select bg-dark text-white border-secondary w-auto" 
-                    value={activeTab} 
+                <select
+                    className="form-select bg-dark text-white border-secondary w-auto"
+                    value={activeTab}
                     onChange={(e) => setActiveTab(e.target.value)}
                 >
                     {adminTabs.map(tab => (
@@ -1383,7 +1383,7 @@ const AdminShell = () => {
 
             {/* Main Content Area */}
             <div className="flex-grow-1 overflow-auto position-relative h-100 p-4 p-md-5" style={{ marginTop: '50px', paddingBottom: '100px' }}>
-                
+
                 {/* OVERVIEW TAB */}
                 {activeTab === 'overview' && (
                     <OverviewTab

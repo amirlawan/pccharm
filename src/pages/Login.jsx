@@ -65,11 +65,22 @@ const Login = () => {
         }
     };
 
-    if (authLoading || user) {
+    if (user) {
         return (
-            <div id="preloader">
-                <img src="/icon.png" alt="PcCharm Logo" className="preloader-logo" />
+            <div className="in-page-preloader" style={{ minHeight: 'calc(100vh - 80px)' }}>
+                <Helmet>
+                    <title>Redirecting... | PcCharm™</title>
+                </Helmet>
+                <img
+                    src="/icon.webp"
+                    alt="PcCharm Logo"
+                    width="60"
+                    height="60"
+                    fetchpriority="high"
+                    className="preloader-logo"
+                />
                 <div className="loader" />
+                <p className="text-muted mt-3 small">Redirecting to dashboard...</p>
             </div>
         );
     }

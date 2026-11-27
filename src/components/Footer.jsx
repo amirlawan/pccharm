@@ -52,7 +52,7 @@ const Footer = () => {
                     <div className="col-lg-4 mb-lg-0">
                         <div className="footer-about">
                             <Link to="/" className="footer-logo d-inline-flex align-items-center">
-                                <img src="/icon.png" alt="PcCharm Logo" />
+                                <img src="/icon.webp" alt="PcCharm Logo" width="35" height="35" loading="lazy" />
                                 PcCharm™
                             </Link>
                             <p>The integrated platform transforming potential into proven tech innovators through AI-powered learning, real-world projects, and a global ecosystem.</p>

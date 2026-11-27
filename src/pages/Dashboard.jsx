@@ -40,18 +40,18 @@ const Dashboard = () => {
     const [expandedNotif, setExpandedNotif] = useState(null);
     const [notifLoading, setNotifLoading] = useState(true);
     const [notifToast, setNotifToast] = useState(null);
-    
+
     // Avatar picker states
     const [avatarModalOpen, setAvatarModalOpen] = useState(false);
     const [updatingAvatar, setUpdatingAvatar] = useState(false);
-    
+
     // Password reset modal states
     const [recoveryModalOpen, setRecoveryModalOpen] = useState(false);
     const [newPassword, setNewPassword] = useState('');
     const [confirmPassword, setConfirmPassword] = useState('');
     const [updatingPassword, setUpdatingPassword] = useState(false);
     const [passwordError, setPasswordError] = useState('');
-    
+
     // Dashboard sub-tab switcher state
     const [activeSubTab, setActiveSubTab] = useState('learning'); // 'learning', 'analytics', 'milestones'
 
@@ -66,7 +66,7 @@ const Dashboard = () => {
                     return parsed.quests;
                 }
             }
-        } catch {}
+        } catch { }
         return [
             { id: 'quest_check', title: 'Daily Check-in Complete', completed: true },
             { id: 'quest_lesson', title: 'Complete a Lesson modules', completed: false },
@@ -179,7 +179,7 @@ const Dashboard = () => {
                         .select('id, title, course_id, order')
                         .in('course_id', courseIds)
                         .order('order', { ascending: true });
-                    
+
                     if (allLessons) {
                         allLessons.forEach(l => {
                             if (!lessonsMap[l.course_id]) lessonsMap[l.course_id] = [];
@@ -379,7 +379,7 @@ const Dashboard = () => {
 
     const hasEnrolled = enrolledCourses.length > 0;
     const chartLabels = hasEnrolled ? Object.keys(categoryGroup) : ['Web Development', 'Cybersecurity', 'OS & Networking', 'AI & Data Science'];
-    const chartDataValues = hasEnrolled 
+    const chartDataValues = hasEnrolled
         ? chartLabels.map(label => Math.round(categoryGroup[label].total / categoryGroup[label].count))
         : [25, 25, 25, 25];
 
@@ -575,7 +575,7 @@ const Dashboard = () => {
                 <title>My Dashboard | PcCharm™</title>
                 <link rel="canonical" href="https://pccharm.vercel.app/dashboard" />
             </Helmet>
-            
+
             <div className="container">
                 {/* Dashboard Controls (Notifications Bell) */}
                 <div className="d-flex justify-content-end mb-4">
@@ -659,10 +659,10 @@ const Dashboard = () => {
                         <div className="col-md-auto text-center text-md-start">
                             <div className="avatar-badge-wrapper" onClick={() => setAvatarModalOpen(true)} title="Change Custom Avatar">
                                 {profile.avatar_url ? (
-                                    <img 
-                                        src={profile.avatar_url} 
-                                        alt="User Avatar" 
-                                        style={{ width: '100px', height: '100px', borderRadius: '50%', objectFit: 'cover', border: '3px solid #ff7e5f' }} 
+                                    <img
+                                        src={profile.avatar_url}
+                                        alt="User Avatar"
+                                        style={{ width: '100px', height: '100px', borderRadius: '50%', objectFit: 'cover', border: '3px solid #ff7e5f' }}
                                     />
                                 ) : (
                                     <div style={{
@@ -687,7 +687,7 @@ const Dashboard = () => {
                                     </span>
                                 </div>
                                 <p className="text-info fw-bold mb-3" style={{ fontSize: '0.9rem', letterSpacing: '1px' }}>{getUserRank(level).toUpperCase()}</p>
-                                
+
                                 {/* XP Progress Bar */}
                                 <div className="d-flex align-items-center gap-3">
                                     <div className="xp-container flex-grow-1" style={{ maxWidth: '400px' }}>
@@ -745,19 +745,19 @@ const Dashboard = () => {
 
                 {/* Tab Navigation Switches */}
                 <div className="d-flex justify-content-center gap-2 mb-4 flex-wrap">
-                    <button 
+                    <button
                         className={`dashboard-tab-btn ${activeSubTab === 'learning' ? 'active' : ''}`}
                         onClick={() => setActiveSubTab('learning')}
                     >
                         <i className="fas fa-book-reader me-2"></i>Learning & Quests
                     </button>
-                    <button 
+                    <button
                         className={`dashboard-tab-btn ${activeSubTab === 'analytics' ? 'active' : ''}`}
                         onClick={() => setActiveSubTab('analytics')}
                     >
                         <i className="fas fa-chart-line me-2"></i>Analytics & Activity
                     </button>
-                    <button 
+                    <button
                         className={`dashboard-tab-btn ${activeSubTab === 'milestones' ? 'active' : ''}`}
                         onClick={() => setActiveSubTab('milestones')}
                     >
@@ -766,8 +766,10 @@ const Dashboard = () => {
                 </div>
 
                 {/* Tab Content Rendering */}
-                {activeSubTab === 'learning' && (
-                    <div className="row g-4">
+                <div className="dashboard-content-area">
+                    {activeSubTab === 'learning' && (
+                        <div className="dashboard-tab-panel">
+                            <div className="row g-4">
                         {/* Enrolled Courses */}
                         <div className="col-xl-8 col-lg-7">
                             <div className="glass-card no-hover p-4 h-100">
@@ -801,7 +803,7 @@ const Dashboard = () => {
                                                                     </span>
                                                                 )}
                                                             </div>
-                                                            
+
                                                             {/* Next Up Lesson Text */}
                                                             <div className="mb-3 text-light" style={{ opacity: 0.8, fontSize: '0.85rem' }}>
                                                                 <i className="fas fa-play-circle text-info me-2"></i>
@@ -822,8 +824,8 @@ const Dashboard = () => {
                                                                     <small className="text-muted">{course.progress}% complete</small>
                                                                 </div>
                                                                 <div className="d-flex gap-2">
-                                                                    <button 
-                                                                        className="btn btn-sm btn-outline-danger px-2 py-1" 
+                                                                    <button
+                                                                        className="btn btn-sm btn-outline-danger px-2 py-1"
                                                                         onClick={() => setCourseToUnenroll(course)}
                                                                         title="Unenroll (Warning: Lose Progress)"
                                                                     >
@@ -851,12 +853,12 @@ const Dashboard = () => {
                                             <h5 className="mb-4 text-warning">Recommended to start with:</h5>
                                             <div className="row g-3">
                                                 {starterCourses.map((course, idx) => (
-                                                    <CourseCard 
-                                                        key={course.id} 
-                                                        course={course} 
-                                                        index={idx} 
-                                                        isEnrolled={false} 
-                                                        onEnroll={() => navigate('/academy')} 
+                                                    <CourseCard
+                                                        key={course.id}
+                                                        course={course}
+                                                        index={idx}
+                                                        isEnrolled={false}
+                                                        onEnroll={() => navigate('/academy')}
                                                     />
                                                 ))}
                                             </div>
@@ -873,8 +875,8 @@ const Dashboard = () => {
                                 <p className="small text-muted mb-3">Complete challenges today to boost your learning path!</p>
                                 <div className="d-flex flex-column gap-2">
                                     {quests.map(quest => (
-                                        <div 
-                                            key={quest.id} 
+                                        <div
+                                            key={quest.id}
                                             className={`quest-checkbox-wrapper ${quest.completed ? 'completed' : ''}`}
                                             onClick={() => handleToggleQuest(quest.id)}
                                         >
@@ -889,9 +891,11 @@ const Dashboard = () => {
                             </div>
                         </div>
                     </div>
-                )}
+                </div>
+            )}
 
-                {activeSubTab === 'analytics' && (
+            {activeSubTab === 'analytics' && (
+                <div className="dashboard-tab-panel">
                     <div className="row g-4">
                         {/* Analytics Doughnut Chart */}
                         <div className="col-lg-6">
@@ -936,9 +940,11 @@ const Dashboard = () => {
                             </div>
                         </div>
                     </div>
-                )}
+                </div>
+            )}
 
-                {activeSubTab === 'milestones' && (
+            {activeSubTab === 'milestones' && (
+                <div className="dashboard-tab-panel">
                     <div className="glass-card no-hover p-4">
                         <h5 className="text-white mb-3 fw-bold"><i className="fas fa-trophy text-warning me-2"></i>Milestones & Achievements</h5>
                         <p className="small text-muted mb-4">Unlock milestone badges as you complete courses and modules.</p>
@@ -957,7 +963,9 @@ const Dashboard = () => {
                             ))}
                         </div>
                     </div>
-                )}
+                </div>
+            )}
+        </div>
             </div>
 
             {/* Custom Unenroll Confirmation Modal */}
@@ -969,19 +977,19 @@ const Dashboard = () => {
                         </div>
                         <h3 className="mb-3">Unenroll from Course?</h3>
                         <p className="text-muted mb-4">
-                            Are you sure you want to unenroll from <strong className="text-white">{courseToUnenroll.title}</strong>?<br/><br/>
+                            Are you sure you want to unenroll from <strong className="text-white">{courseToUnenroll.title}</strong>?<br /><br />
                             <span className="text-danger fw-bold"><i className="fas fa-radiation me-2"></i>This will permanently delete all your progress. This action cannot be undone.</span>
                         </p>
                         <div className="d-flex justify-content-center gap-3">
-                            <button 
-                                className="btn btn-outline-light px-4" 
+                            <button
+                                className="btn btn-outline-light px-4"
                                 onClick={() => setCourseToUnenroll(null)}
                                 disabled={isUnenrolling}
                             >
                                 Cancel
                             </button>
-                            <button 
-                                className="btn btn-danger px-4 d-flex align-items-center gap-2" 
+                            <button
+                                className="btn btn-danger px-4 d-flex align-items-center gap-2"
                                 onClick={confirmUnenroll}
                                 disabled={isUnenrolling}
                             >
@@ -1002,13 +1010,13 @@ const Dashboard = () => {
                     <div className="glass-card no-hover p-4 m-3 text-center animate-fade-in" style={{ maxWidth: '550px', border: '1px solid rgba(255, 126, 95, 0.25)' }}>
                         <h4 className="mb-2 text-white fw-bold">Select Custom Avatar</h4>
                         <p className="text-muted small mb-4">Choose a developer persona to represent you in the realm.</p>
-                        
+
                         <div className="row g-3 mb-4">
                             {AVATAR_OPTIONS.map((av, index) => {
                                 const isActive = profile.avatar_url === av.url;
                                 return (
                                     <div key={index} className="col-4">
-                                        <div 
+                                        <div
                                             className={`avatar-picker-option p-2 ${isActive ? 'active' : ''}`}
                                             onClick={() => handleSelectAvatar(av.url)}
                                         >
@@ -1019,10 +1027,10 @@ const Dashboard = () => {
                                 );
                             })}
                         </div>
-                        
+
                         <div className="d-flex justify-content-end">
-                            <button 
-                                className="btn btn-outline-light px-4 py-2" 
+                            <button
+                                className="btn btn-outline-light px-4 py-2"
                                 onClick={() => setAvatarModalOpen(false)}
                                 disabled={updatingAvatar}
                             >
@@ -1042,9 +1050,9 @@ const Dashboard = () => {
                         </div>
                         <h3 className="mb-2 text-white fw-bold">Reset Your Password</h3>
                         <p className="text-muted small mb-4">Please enter your new password below to update your account credentials.</p>
-                        
+
                         {passwordError && <div className="alert alert-danger mb-3 py-2 text-start small">{passwordError}</div>}
-                        
+
                         <form onSubmit={handleResetPassword}>
                             <div className="mb-3 text-start">
                                 <label className="form-label text-light small fw-semibold">New Password</label>
@@ -1071,9 +1079,9 @@ const Dashboard = () => {
                                 />
                             </div>
                             <div className="d-flex justify-content-end gap-3">
-                                <button 
+                                <button
                                     type="button"
-                                    className="btn btn-outline-light px-4 py-2" 
+                                    className="btn btn-outline-light px-4 py-2"
                                     onClick={() => {
                                         sessionStorage.removeItem('isPasswordRecovery');
                                         setRecoveryModalOpen(false);
@@ -1082,7 +1090,7 @@ const Dashboard = () => {
                                 >
                                     Cancel
                                 </button>
-                                <button 
+                                <button
                                     type="submit"
                                     className="btn btn-gradient px-4 py-2"
                                     disabled={updatingPassword}
@@ -1114,7 +1122,7 @@ const Dashboard = () => {
                         <div className="flex-grow-1 overflow-auto p-3">
                             {notifLoading ? (
                                 <div className="d-flex flex-column gap-3">
-                                    {[1,2,3].map(i => <div key={i} className="rounded p-3" style={{ background: 'rgba(255,255,255,0.05)', height: '80px', animation: 'pulse 1.5s infinite' }}></div>)}
+                                    {[1, 2, 3].map(i => <div key={i} className="rounded p-3" style={{ background: 'rgba(255,255,255,0.05)', height: '80px', animation: 'pulse 1.5s infinite' }}></div>)}
                                 </div>
                             ) : notifications.length === 0 ? (
                                 <div className="text-center py-5 text-muted">

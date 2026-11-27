@@ -53,7 +53,7 @@ const Academy = () => {
     useEffect(() => {
         const fetchEnrollments = async () => {
             if (authLoading) return;
-            
+
             if (user) {
                 try {
                     const { data: enrollmentIds } = await getUserEnrollments(user.id);
@@ -146,7 +146,7 @@ const Academy = () => {
                 <div className="container">
                     <div className="hero-content" data-aos="fade-up">
                         <h1>
-                            <img src="/icon.png" alt="PcCharm" style={{ width: '60px', height: '60px', verticalAlign: 'middle', marginRight: '15px' }} />
+                            <img src="/icon.webp" alt="PcCharm" width="60" height="60" style={{ width: '60px', height: '60px', verticalAlign: 'middle', marginRight: '15px' }} />
                             PcCharm™ <span style={{ opacity: 0.7, fontWeight: 400 }}>Academy</span>
                         </h1>
                         <p>Master in-demand tech skills through hands-on projects, expert mentorship, and a vibrant community.</p>
@@ -169,7 +169,7 @@ const Academy = () => {
             </section>
 
             {/* Course Catalog */}
-            <section id="course-catalog">
+            <section id="course-catalog" className="deferred-section" style={{ minHeight: '600px' }}>
                 <div className="container">
                     <h2 className="text-center mb-4" data-aos="fade-up">Course Catalog</h2>
 

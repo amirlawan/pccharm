@@ -176,7 +176,7 @@ const Home = () => {
                             Igniting Minds. Engineering <span className="typed-text"></span><span className="cursor">&nbsp;</span>
                         </h1>
                         <p className="lead mb-5 mx-auto" style={{ maxWidth: '750px', fontSize: '1.25rem' }}>
-                            Transform your potential into proven expertise. Master AI, Cybersecurity, and Development through real-world projects on our integrated platform.
+                            Transform your potential into proven expertise. Master AI, Cybersecurity, and Development through "CURATED LEARNING PATH" integrated in our platform.
                         </p>
                         <div className="d-flex flex-wrap gap-4 justify-content-center mb-5">
                             <Link to="/signup" className="btn btn-gradient btn-lg text-white px-5 py-3 shadow-lg rounded-pill" style={{ fontSize: '1.1rem' }}>Start Your Journey</Link>
@@ -206,7 +206,7 @@ const Home = () => {
                     <h5 data-aos="fade-up" className="text-center text-uppercase text-muted small tracking-wider mb-3" style={{ letterSpacing: '2px' }}>In Partnership With</h5>
                     <div className="partner-logos justify-content-center align-items-center gap-4" data-aos="fade-up" data-aos-delay="100">
                         <div className="partner-logo p-2 d-flex align-items-center gap-2">
-                            <img src="/scda.png" alt="SCDA Partner" style={{ height: '45px', objectFit: 'contain' }} />
+                            <img src="/scda.webp" alt="SCDA Partner" style={{ height: '45px', objectFit: 'contain' }} />
                         </div>
                     </div>
                     <p className="text-muted small mt-3 mb-0" data-aos="fade-up" data-aos-delay="200" style={{ fontSize: '0.85rem' }}>
@@ -216,7 +216,7 @@ const Home = () => {
             </section>
 
             {/* Why PcCharm Section */}
-            <section id="why-pccharm" className="bg-primary-dark">
+            <section id="why-pccharm" className="bg-primary-dark deferred-section">
                 <div className="container">
                     <div className="row justify-content-center text-center mb-5">
                         <div className="col-lg-8">
@@ -295,7 +295,7 @@ const Home = () => {
             </section>
 
             {/* Ecosystem Section */}
-            <section id="ecosystem" className="bg-primary-dark">
+            <section id="ecosystem" className="bg-primary-dark deferred-section">
                 <div className="container">
                     <div className="row justify-content-center text-center mb-5">
                         <div className="col-lg-8">
@@ -366,7 +366,7 @@ const Home = () => {
             </section>
 
             {/* Solutions For Section */}
-            <section id="solutions" className="solutions-section">
+            <section id="solutions" className="solutions-section deferred-section">
                 <div className="container">
                     <div className="row justify-content-center text-center mb-5">
                         <div className="col-lg-8">
@@ -423,7 +423,7 @@ const Home = () => {
             </section>
 
             {/* Impact / Early Access Section */}
-            <section id="impact" className="impact-section">
+            <section id="impact" className="impact-section deferred-section">
                 <div className="container">
                     <div className="row justify-content-center text-center mb-5">
                         <div className="col-lg-8">
@@ -463,7 +463,7 @@ const Home = () => {
             </section>
 
             {/* Technology & Innovation Section */}
-            <section id="technology" className="bg-darker">
+            <section id="technology" className="bg-darker deferred-section">
                 <div className="container">
                     <div className="row justify-content-center text-center mb-5">
                         <div className="col-lg-8">
@@ -499,7 +499,7 @@ const Home = () => {
             </section>
 
             {/* Community Section */}
-            <section id="community" className="bg-primary-dark">
+            <section id="community" className="bg-primary-dark deferred-section">
                 <div className="container text-center">
                     <span className="section-subtitle" data-aos="fade-up">Global Network</span>
                     <h2 className="mb-4 section-title" data-aos="fade-up" data-aos-delay="100">Join the PcCharm Founding Cohort</h2>
@@ -513,7 +513,7 @@ const Home = () => {
             </section>
 
             {/* Founder's Mission / Story Section */}
-            <section id="mission" className="testimonials-section bg-darker">
+            <section id="mission" className="testimonials-section bg-darker deferred-section">
                 <div className="container">
                     <div className="row justify-content-center">
                         <div className="col-lg-10">
@@ -523,7 +523,7 @@ const Home = () => {
                                 </div>
                                 <span className="section-subtitle text-uppercase text-info mb-2 d-block" style={{ letterSpacing: '2px' }}>Our Mission & Story</span>
                                 <h2 className="section-title text-white mb-4">Why We Are Building PcCharm</h2>
-                                
+
                                 <div className="mission-content text-light lead fs-5 lh-lg mb-4">
                                     <p className="mb-3">
                                         "PcCharm was built because we saw the gap between theoretical education and real-world tech skills."
@@ -557,7 +557,7 @@ const Home = () => {
             </section>
 
             {/* CTA Section */}
-            <section id="cta" className="cta-section">
+            <section id="cta" className="cta-section deferred-section">
                 <div className="container">
                     <div className="cta-content text-center">
                         <h2 className="mb-4" data-aos="fade-up">Ready to Build the Future, Faster?</h2>

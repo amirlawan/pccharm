@@ -30,71 +30,75 @@ function AppContent() {
   const isOAuthMode = location.pathname.startsWith('/oauth');
 
   return (
-    <>
+    <div className="app-layout">
       {!isLearningMode && !isAdminMode && !isOAuthMode && <Navbar />}
-      <Suspense fallback={
-        <div style={{
-          display: 'flex',
-          flexDirection: 'column',
-          justifyContent: 'center',
-          alignItems: 'center',
-          height: '100vh',
-          background: 'linear-gradient(135deg, #0a1128, #001f54)',
-          gap: '1.5rem'
-        }}>
-          <img src="/icon.png" alt="PcCharm" style={{ width: 60, height: 60, animation: 'pulse 2s infinite ease-in-out' }} />
-          <div className="loader"></div>
-        </div>
-      }>
-        <Routes>
-          <Route path="/" element={<Home />} />
-          <Route path="/login" element={<Login />} />
-          <Route path="/signup" element={<SignUp />} />
-          <Route path="/academy" element={<Academy />} />
-          <Route path="/blog" element={<Blog />} />
-          <Route path="/community" element={<Community />} />
-          <Route path="/aiforge" element={<AIForge />} />
-          <Route path="/seclab" element={<SecLab />} />
-          <Route path="/connect" element={<Connect />} />
-          <Route path="/proservices" element={<ProServices />} />
-          <Route
-            path="/dashboard"
-            element={
-              <ProtectedRoute>
-                <Dashboard />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/certificates"
-            element={
-              <ProtectedRoute>
-                <Certificates />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/learn/:courseId"
-            element={
-              <ProtectedRoute>
-                <CourseViewer />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/admin"
-            element={
-              <ProtectedRoute requireAdmin={true}>
-                <Admin />
-              </ProtectedRoute>
-            }
-          />
-          <Route path="/oauth/consent" element={<OAuthConsent />} />
-          <Route path="*" element={<NotFound />} />
-        </Routes>
-      </Suspense>
+      <main className="main-content">
+        <Suspense fallback={
+          <div className="in-page-preloader" style={{
+            background: 'linear-gradient(135deg, #0a1128, #001f54)',
+            gap: '1.5rem'
+          }}>
+            <img
+              src="/icon.webp"
+              alt="PcCharm Logo"
+              width="60"
+              height="60"
+              fetchpriority="high"
+              style={{ width: 60, height: 60, animation: 'pulse 2s infinite ease-in-out' }}
+            />
+            <div className="loader"></div>
+          </div>
+        }>
+          <Routes>
+            <Route path="/" element={<Home />} />
+            <Route path="/login" element={<Login />} />
+            <Route path="/signup" element={<SignUp />} />
+            <Route path="/academy" element={<Academy />} />
+            <Route path="/blog" element={<Blog />} />
+            <Route path="/community" element={<Community />} />
+            <Route path="/aiforge" element={<AIForge />} />
+            <Route path="/seclab" element={<SecLab />} />
+            <Route path="/connect" element={<Connect />} />
+            <Route path="/proservices" element={<ProServices />} />
+            <Route
+              path="/dashboard"
+              element={
+                <ProtectedRoute>
+                  <Dashboard />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/certificates"
+              element={
+                <ProtectedRoute>
+                  <Certificates />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/learn/:courseId"
+              element={
+                <ProtectedRoute>
+                  <CourseViewer />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/admin"
+              element={
+                <ProtectedRoute requireAdmin={true}>
+                  <Admin />
+                </ProtectedRoute>
+              }
+            />
+            <Route path="/oauth/consent" element={<OAuthConsent />} />
+            <Route path="*" element={<NotFound />} />
+          </Routes>
+        </Suspense>
+      </main>
       {!isLearningMode && !isAdminMode && !isOAuthMode && <Footer />}
-    </>
+    </div>
   );
 }
 

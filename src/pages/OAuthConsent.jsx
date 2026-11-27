@@ -62,7 +62,7 @@ const OAuthConsent = () => {
     if (loading) {
         return (
             <div id="preloader">
-                <img src="/icon.png" alt="PcCharm Logo" className="preloader-logo" />
+                <img src="/icon.webp" alt="PcCharm Logo" width="60" height="60" fetchpriority="high" className="preloader-logo" />
                 <div className="loader" />
             </div>
         );
@@ -98,7 +98,7 @@ const OAuthConsent = () => {
                         <div className="glass-card p-5 animate-fade-in">
                             {/* Header */}
                             <div className="text-center mb-4">
-                                <img src="/icon.png" alt="PcCharm" style={{ width: 56, height: 56, marginBottom: '12px' }} />
+                                <img src="/icon.webp" alt="PcCharm" width="56" height="56" style={{ width: 56, height: 56, marginBottom: '12px' }} />
                                 <h2 className="fw-bold text-white mb-1" style={{ fontSize: '1.5rem' }}>
                                     Authorize Access
                                 </h2>

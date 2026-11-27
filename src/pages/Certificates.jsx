@@ -166,7 +166,7 @@ const Certificates = () => {
                                               
                                             {/* Header / Logo */}
                                             <div className="d-flex justify-content-center align-items-center mb-4">
-                                                <img src="/icon.png" alt="PcCharm Logo" style={{ width: '45px', height: '45px', marginRight: '15px' }} />
+                                                <img src="/icon.webp" alt="PcCharm Logo" width="45" height="45" style={{ width: '45px', height: '45px', marginRight: '15px' }} />
                                                 <h2 className="mb-0 fw-bold" style={{ color: '#0a1128', letterSpacing: '1px' }}>
                                                     PcCharm™ <span style={{ fontWeight: 400 }}>Academy</span>
                                                 </h2>
