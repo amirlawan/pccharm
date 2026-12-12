@@ -1,0 +1,35 @@
+-- ============================================================================
+-- PCCHARM STUDIO 2.0 — 04: MIGRATING USERS & DATA FROM THE OLD DATABASE
+-- ============================================================================
+-- HOW TO MIGRATE EXISTING USERS WITHOUT LOSING PASSWORDS:
+--
+-- Option A (Recommended — Preserves Password Hashes & Auth Tokens):
+--   1. Use pg_dump from your OLD Supabase Postgres connection string to export:
+--        pg_dump "$OLD_DB_URL" --data-only --inserts -t auth.users -t auth.identities > old_auth_users.sql
+--      (Review old_auth_users.sql to ensure no duplicate instance_id conflicts;
+--       new Supabase projects share instance_id '00000000-0000-0000-0000-000000000000'.)
+--   2. Import old_auth_users.sql into your NEW Supabase DB BEFORE importing profiles.
+--   3. Export public tables from OLD DB:
+--        pg_dump "$OLD_DB_URL" --data-only --column-inserts \
+--          -t public.profiles -t public.courses -t public.lessons \
+--          -t public.quizzes -t public.quiz_questions -t public.quiz_options \
+--          -t public.enrollments -t public.announcements -t public.course_waitlist \
+--          > old_public_data.sql
+--
+-- Option B (Supabase Management / CSV Export + Password Reset):
+--   - Export users & profiles from Old Project -> Table Editor -> CSV.
+--   - Import via Supabase Auth Admin API (inviteUserByEmail / createUser).
+--   - Users keep their enrollments once profiles.id matches auth.users.id.
+--
+-- Example safe backfill mapping old profiles -> v2 profiles after auth.users exists:
+-- INSERT INTO public.profiles (id, email, full_name, avatar_url, role, created_at)
+-- SELECT
+--   u.id,
+--   u.email,
+--   COALESCE(u.raw_user_meta_data->>'full_name', split_part(u.email, '@', 1)),
+--   u.raw_user_meta_data->>'avatar_url',
+--   'learner',
+--   u.created_at
+-- FROM auth.users u
+-- ON CONFLICT (id) DO NOTHING;
+-- ============================================================================
