@@ -4,6 +4,34 @@ import { Lock, Mail, ArrowRight, AlertCircle, CheckCircle2 } from 'lucide-react'
 import { supabase } from '../../lib/supabase';
 import { useAuth } from '../../features/auth/AuthContext';
 
+function formatSignInError(rawMessage: string): string {
+  const msg = rawMessage.toLowerCase();
+  if (msg.includes('invalid login credentials') || msg.includes('invalid_credentials')) {
+    return 'Incorrect email or password. Please double-check your details and try again.';
+  }
+  if (msg.includes('email not confirmed')) {
+    return 'Your email is not confirmed yet. Check your inbox for the verification link.';
+  }
+  if (msg.includes('too many requests') || msg.includes('rate limit')) {
+    return 'Too many sign-in attempts. Please wait a minute and try again.';
+  }
+  if (msg.includes('failed to fetch') || msg.includes('network')) {
+    return 'Connection issue — please check your internet and try again.';
+  }
+  return 'We couldn’t sign you in. Please check your email and password or reset your password below.';
+}
+
+function formatResetError(rawMessage: string): string {
+  const msg = rawMessage.toLowerCase();
+  if (msg.includes('too many requests') || msg.includes('rate limit')) {
+    return 'Too many reset requests. Please wait a minute before trying again.';
+  }
+  if (msg.includes('failed to fetch') || msg.includes('network')) {
+    return 'Connection issue — please check your internet and try again.';
+  }
+  return 'We couldn’t send the recovery email right now. Please verify the address and try again.';
+}
+
 function safeNextPath(nextParam: string | null): string {
   if (!nextParam) return '/dashboard';
   // Only allow relative internal paths to prevent open-redirect attacks
@@ -50,7 +78,7 @@ export const LoginPage: React.FC = () => {
     });
 
     if (signInError) {
-      setError(signInError.message);
+      setError(formatSignInError(signInError.message));
       setLoading(false);
       return;
     }
@@ -73,7 +101,7 @@ export const LoginPage: React.FC = () => {
 
     setLoading(false);
     if (resetError) {
-      setError(resetError.message);
+      setError(formatResetError(resetError.message));
     } else {
       setResetSent(true);
     }
