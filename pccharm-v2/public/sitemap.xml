@@ -2,62 +2,74 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://pccharm.site/</loc>
-    <lastmod>2026-07-11</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
   </url>
   <url>
     <loc>https://pccharm.site/academy</loc>
-    <lastmod>2026-07-11</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
     <loc>https://pccharm.site/blog</loc>
-    <lastmod>2026-07-11</lastmod>
-    <changefreq>daily</changefreq>
+    <lastmod>2026-12-13</lastmod>
+    <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://pccharm.site/ecosystem</loc>
+    <lastmod>2026-12-13</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://pccharm.site/community</loc>
-    <lastmod>2026-07-11</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://pccharm.site/aiforge</loc>
-    <lastmod>2026-07-11</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://pccharm.site/seclab</loc>
-    <lastmod>2026-07-11</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://pccharm.site/connect</loc>
-    <lastmod>2026-07-11</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://pccharm.site/proservices</loc>
-    <lastmod>2026-07-11</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://pccharm.site/login</loc>
-    <lastmod>2026-07-11</lastmod>
+    <loc>https://pccharm.site/verify</loc>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://pccharm.site/privacy</loc>
+    <lastmod>2026-12-13</lastmod>
+    <changefreq>yearly</changefreq>
     <priority>0.3</priority>
   </url>
   <url>
-    <loc>https://pccharm.site/signup</loc>
-    <lastmod>2026-07-11</lastmod>
-    <changefreq>monthly</changefreq>
+    <loc>https://pccharm.site/terms</loc>
+    <lastmod>2026-12-13</lastmod>
+    <changefreq>yearly</changefreq>
     <priority>0.3</priority>
   </url>
 </urlset>

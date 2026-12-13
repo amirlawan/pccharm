@@ -6,6 +6,8 @@ import { GuestOnlyRoute, ProtectedRoute } from './features/auth/ProtectedRoute';
 import { Navbar } from './components/layout/Navbar';
 import { Footer } from './components/layout/Footer';
 import { HelpLauncher } from './components/layout/HelpLauncher';
+import { CookieBanner } from './components/layout/CookieBanner';
+import { RouteMeta } from './hooks/usePageMeta';
 
 const HomePage = React.lazy(() =>
   import('./pages/public/HomePage').then((m) => ({ default: m.HomePage }))
@@ -71,8 +73,15 @@ function AppShell() {
 
   return (
     <div className="flex min-h-screen flex-col bg-[#070A12]">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:rounded-xl focus:bg-[#FF7E5F] focus:px-4 focus:py-2.5 focus:text-xs focus:font-bold focus:text-[#070A12] focus:shadow-xl focus:outline-none"
+      >
+        Skip to main content
+      </a>
+      <RouteMeta />
       {!isStudio && <Navbar />}
-      <main className="flex-1">
+      <main id="main-content" tabIndex={-1} className="flex-1 outline-none">
         <Suspense
           fallback={
             <div className="flex min-h-[60vh] flex-col items-center justify-center gap-3">
@@ -152,6 +161,7 @@ function AppShell() {
       </main>
       {!isStudio && <Footer />}
       <HelpLauncher />
+      <CookieBanner />
     </div>
   );
 }

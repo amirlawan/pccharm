@@ -87,7 +87,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ open, onClose })
       open={open}
       onClose={onClose}
       title="Quick Command"
-      subtitle="Jump to any track, course, workspace, or admin module"
+      subtitle="Jump to any track, course, workspace, or community channel"
       maxWidthClass="max-w-2xl"
     >
       <div className="space-y-4">
@@ -96,6 +96,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ open, onClose })
           <input
             type="search"
             autoFocus
+            aria-label="Search courses, career tracks, or pages"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search courses, career tracks, or pages..."
@@ -103,7 +104,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ open, onClose })
           />
         </div>
 
-        <div className="space-y-4">
+        <div className="space-y-4" role="region" aria-label="Command search results">
           {matchingNav.length > 0 && (
             <div>
               <p className="mb-1.5 font-mono text-[11px] tracking-wider text-slate-500 uppercase">

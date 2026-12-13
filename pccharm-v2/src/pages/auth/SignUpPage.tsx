@@ -23,6 +23,7 @@ export const SignUpPage: React.FC = () => {
   }, []);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [acceptedTerms, setAcceptedTerms] = useState(false);
   const [needsConfirmation, setNeedsConfirmation] = useState(false);
 
   if (authLoading) {
@@ -46,6 +47,10 @@ export const SignUpPage: React.FC = () => {
     }
     if (password.length < 6) {
       setError('Password must be at least 6 characters.');
+      return;
+    }
+    if (!acceptedTerms) {
+      setError('Please agree to the Terms of Service and Privacy Policy to continue.');
       return;
     }
 
@@ -194,6 +199,27 @@ export const SignUpPage: React.FC = () => {
                 </select>
               </div>
             )}
+
+            <label className="flex cursor-pointer items-start gap-2.5 text-xs text-slate-300">
+              <input
+                type="checkbox"
+                checked={acceptedTerms}
+                onChange={(e) => setAcceptedTerms(e.target.checked)}
+                required
+                className="mt-0.5 h-4 w-4 rounded border-slate-700 bg-[#070A12] accent-[#FF7E5F]"
+              />
+              <span>
+                I agree to the{' '}
+                <Link to="/terms" target="_blank" className="text-cyan-400 hover:underline">
+                  Terms of Service
+                </Link>{' '}
+                and{' '}
+                <Link to="/privacy" target="_blank" className="text-cyan-400 hover:underline">
+                  Privacy Policy
+                </Link>
+                .
+              </span>
+            </label>
 
             <button
               type="submit"

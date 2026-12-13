@@ -1,0 +1,22 @@
+{
+  "name": "PcCharm™ — Tech Learning & Engineering Studio",
+  "short_name": "PcCharm™",
+  "description": "Master Full-Stack Engineering, Cybersecurity, AI, and Cloud through structured tracks, live browser sandboxes, and verifiable skills.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#070A12",
+  "theme_color": "#070A12",
+  "icons": [
+    {
+      "src": "/icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icon.webp",
+      "sizes": "512x512",
+      "type": "image/webp"
+    }
+  ]
+}
