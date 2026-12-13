@@ -1,22 +1,22 @@
 {
   "rewrites": [
     { "source": "/", "destination": "/index.html" },
-    { "source": "/academy", "destination": "/index.html" },
-    { "source": "/ecosystem", "destination": "/index.html" },
-    { "source": "/aiforge", "destination": "/index.html" },
-    { "source": "/seclab", "destination": "/index.html" },
-    { "source": "/connect", "destination": "/index.html" },
-    { "source": "/proservices", "destination": "/index.html" },
-    { "source": "/blog", "destination": "/index.html" },
-    { "source": "/community", "destination": "/index.html" },
-    { "source": "/privacy", "destination": "/index.html" },
-    { "source": "/terms", "destination": "/index.html" },
-    { "source": "/login", "destination": "/index.html" },
-    { "source": "/signup", "destination": "/index.html" },
-    { "source": "/dashboard", "destination": "/index.html" },
-    { "source": "/certificates", "destination": "/index.html" },
-    { "source": "/admin", "destination": "/index.html" },
-    { "source": "/verify", "destination": "/index.html" },
+    { "source": "/academy", "destination": "/academy.html" },
+    { "source": "/ecosystem", "destination": "/ecosystem.html" },
+    { "source": "/aiforge", "destination": "/aiforge.html" },
+    { "source": "/seclab", "destination": "/seclab.html" },
+    { "source": "/connect", "destination": "/connect.html" },
+    { "source": "/proservices", "destination": "/proservices.html" },
+    { "source": "/blog", "destination": "/blog.html" },
+    { "source": "/community", "destination": "/community.html" },
+    { "source": "/privacy", "destination": "/privacy.html" },
+    { "source": "/terms", "destination": "/terms.html" },
+    { "source": "/login", "destination": "/login.html" },
+    { "source": "/signup", "destination": "/signup.html" },
+    { "source": "/dashboard", "destination": "/dashboard.html" },
+    { "source": "/certificates", "destination": "/certificates.html" },
+    { "source": "/admin", "destination": "/admin.html" },
+    { "source": "/verify", "destination": "/verify.html" },
     { "source": "/verify/:code", "destination": "/index.html" },
     { "source": "/learn/:courseId", "destination": "/index.html" },
     { "source": "/u/:username", "destination": "/index.html" },
@@ -33,13 +33,13 @@
         { "key": "Cross-Origin-Opener-Policy", "value": "same-origin" },
         { "key": "Strict-Transport-Security", "value": "max-age=63072000; includeSubDomains; preload" },
         {
-          "key": "Content-Security-Policy-Report-Only",
-          "value": "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.jsdelivr.net https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; media-src 'self' blob: https:; frame-src 'self' https://www.youtube.com https://www.youtube-nocookie.com https://player.vimeo.com; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://cdn.jsdelivr.net https://pypi.org https://files.pythonhosted.org https://cloudflareinsights.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'"
+          "key": "Content-Security-Policy",
+          "value": "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.jsdelivr.net https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; media-src 'self' blob: https:; frame-src 'self' https://www.youtube.com https://www.youtube-nocookie.com https://player.vimeo.com; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://cdn.jsdelivr.net https://pypi.org https://files.pythonhosted.org https://cloudflareinsights.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; upgrade-insecure-requests"
         }
       ]
     },
     {
-      "source": "/index.html",
+      "source": "/(.*).html",
       "headers": [
         { "key": "Cache-Control", "value": "no-cache, no-store, must-revalidate" }
       ]

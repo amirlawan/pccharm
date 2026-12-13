@@ -8,13 +8,17 @@ export const PrivacyPage: React.FC = () => (
 
     <div className="mt-8 space-y-6 text-sm leading-relaxed text-slate-300">
       <section className="space-y-2">
-        <h2 className="font-display text-lg font-bold text-white">1. Who We Are</h2>
+        <h2 className="font-display text-lg font-bold text-white">1. Data Controller &amp; Who We Are</h2>
         <p>
-          PcCharm™ (<span className="font-mono text-xs text-cyan-300">https://pccharm.site</span>) is an interactive technical learning and engineering studio. For all privacy inquiries, data access requests, or deletion requests, contact{' '}
+          PcCharm™ (<span className="font-mono text-xs text-cyan-300">https://pccharm.site</span>) is an interactive technical learning and engineering studio operated by <strong>PcCharm™ Studio</strong> in strategic collaboration with <strong>SCDA</strong>. For all privacy inquiries, verified legal notices, data access requests, or deletion requests, contact our Data Protection &amp; Legal team at{' '}
           <a href="mailto:partners@pccharm.site" className="text-cyan-400 hover:underline">
             partners@pccharm.site
+          </a>{' '}
+          (security reports:{' '}
+          <a href="mailto:security@pccharm.site" className="text-cyan-400 hover:underline">
+            security@pccharm.site
           </a>
-          .
+          ). Registered correspondence details are provided upon verified legal or regulatory request.
         </p>
       </section>
 
@@ -51,9 +55,12 @@ export const PrivacyPage: React.FC = () => (
       </section>
 
       <section className="space-y-2">
-        <h2 className="font-display text-lg font-bold text-white">4. Data Retention &amp; Security</h2>
+        <h2 className="font-display text-lg font-bold text-white">4. Cookies, Local Storage &amp; Retention Schedule</h2>
         <p>
-          We retain your account and certificate records for as long as your account remains active or as needed to maintain verifiable credentials. All traffic is encrypted in transit via TLS 1.2/1.3, and database access is enforced server-side via Row-Level Security (RLS).
+          We use strictly necessary browser storage (<code className="text-xs text-cyan-300">sb-*-auth-token</code> for authenticated sessions, <code className="text-xs text-cyan-300">pccharm_cookie_consent_v1</code> for your consent choice, and UI/sandbox state) plus privacy-preserving Cloudflare edge metrics and Google Fonts.
+        </p>
+        <p>
+          <strong>Retention:</strong> Account profiles and learning progress are retained while your account is active. Upon a verified deletion request, personal profile data is purged within 30 days, except where minimal records must be retained to prevent abuse or preserve the integrity of issued certificate verification codes. All traffic is encrypted in transit via TLS 1.2/1.3, and database access is enforced server-side via Row-Level Security (RLS).
         </p>
       </section>
 
@@ -124,16 +131,16 @@ export const TermsPage: React.FC = () => (
       </section>
 
       <section className="space-y-2">
-        <h2 className="font-display text-lg font-bold text-white">4. Pricing, Availability &amp; Disclaimers</h2>
+        <h2 className="font-display text-lg font-bold text-white">4. Pricing, Refunds &amp; Disclaimers</h2>
         <p>
-          Core Academy tracks are currently offered free of charge. Waitlists for upcoming products (such as Pro Services or Connect tiers) do not create a paid obligation unless separately agreed in writing. The platform is provided &ldquo;as is&rdquo; and &ldquo;as available&rdquo; without warranties of uninterrupted uptime or employment outcomes.
+          Core Academy tracks are currently offered free of charge. Waitlists for upcoming products (such as Pro Services or Connect tiers) do not create a paid obligation unless separately agreed in writing. Where paid team training or Pro Services are contracted, refund and cancellation terms are governed by the applicable written statement of work. The platform is provided &ldquo;as is&rdquo; and &ldquo;as available&rdquo; without warranties of uninterrupted uptime or employment outcomes.
         </p>
       </section>
 
       <section className="space-y-2">
-        <h2 className="font-display text-lg font-bold text-white">5. Limitation of Liability</h2>
+        <h2 className="font-display text-lg font-bold text-white">5. Limitation of Liability &amp; Governing Law</h2>
         <p>
-          To the maximum extent permitted by applicable law, PcCharm™ shall not be liable for any indirect, incidental, special, or consequential damages arising from your use of the platform, browser sandboxes, or third-party links.
+          To the maximum extent permitted by applicable law, PcCharm™ Studio shall not be liable for any indirect, incidental, special, or consequential damages arising from your use of the platform, browser sandboxes, or third-party links. These Terms are governed by applicable international commercial and consumer-protection laws of the operator&apos;s principal place of business, without prejudice to mandatory local consumer protections in your jurisdiction.
         </p>
       </section>
 
