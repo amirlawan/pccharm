@@ -52,10 +52,10 @@ const Footer = () => {
                     <div className="col-lg-4 mb-lg-0">
                         <div className="footer-about">
                             <Link to="/" className="footer-logo d-inline-flex align-items-center">
-                                <img src="/icon.webp" alt="PcCharm Logo" width="35" height="35" loading="lazy" />
+                                <img src="/icon.webp" alt="PcCharm Logo" width="32" height="35" loading="lazy" />
                                 PcCharm™
                             </Link>
-                            <p>The integrated platform transforming potential into proven tech innovators through AI-powered learning, real-world projects, and a global ecosystem.</p>
+                            <p>The integrated tech ecosystem turning curiosity into verified engineering skill through curated learning paths, hands-on labs, and real-world projects.</p>
                             <div className="social-links mt-4">
                                 <a href="https://twitter.com/pccharm" target="_blank" rel="noopener noreferrer" className="social-link" aria-label="Twitter"><i className="fab fa-twitter"></i></a>
                                 <a href="https://linkedin.com/company/pccharm" target="_blank" rel="noopener noreferrer" className="social-link" aria-label="LinkedIn"><i className="fab fa-linkedin-in"></i></a>
@@ -66,7 +66,7 @@ const Footer = () => {
                     </div>
                     <div className="col-md-4 col-lg-2">
                         <div className="footer-links">
-                            <h5>Platform</h5>
+                            <h2 className="h5">Platform</h2>
                             <ul>
                                 <li><a href="#why-pccharm" onClick={(e) => handleHashClick(e, '#why-pccharm')}>Why Us</a></li>
                                 <li><a href="#ecosystem" onClick={(e) => handleHashClick(e, '#ecosystem')}>Ecosystem</a></li>
@@ -77,7 +77,7 @@ const Footer = () => {
                     </div>
                     <div className="col-md-4 col-lg-2">
                         <div className="footer-links">
-                            <h5>Resources</h5>
+                            <h2 className="h5">Resources</h2>
                             <ul>
                                 <li><Link to="/academy">Academy</Link></li>
                                 <li><Link to="/community">Community</Link></li>
@@ -88,8 +88,8 @@ const Footer = () => {
                     </div>
                     <div className="col-md-4 col-lg-4">
                         <div className="footer-links">
-                            <h5>Stay Updated</h5>
-                            <p className="opacity-70">Join our newsletter for the latest AI & tech insights.</p>
+                            <h2 className="h5">Stay Updated</h2>
+                            <p>Join our newsletter for new course drops, lab releases, and engineering insights.</p>
                             {nlSubmitted ? (
                                 <div className="d-flex align-items-center gap-2 mt-3" style={{ color: '#4ade80' }}>
                                     <i className="fas fa-check-circle"></i>
@@ -117,7 +117,7 @@ const Footer = () => {
                 </div>
                 <hr className="footer-divider" />
                 <div className="copyright">
-                    © {currentYear} PcCharm™. All rights reserved. | <Link to="/blog">Privacy Policy</Link> | <Link to="/blog">Terms of Service</Link>
+                    © {currentYear} PcCharm™. All rights reserved. | <Link to="/blog#privacy">Privacy Policy</Link> | <Link to="/blog#terms">Terms of Service</Link>
                 </div>
             </div>
         </footer>

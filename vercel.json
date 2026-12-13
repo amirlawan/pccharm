@@ -59,7 +59,7 @@
             ]
         },
         {
-            "source": "/(icon.webp|icon.png|scda.png)",
+            "source": "/(icon.webp|icon.png|scda.webp|scda.png)",
             "headers": [
                 {
                     "key": "Cache-Control",

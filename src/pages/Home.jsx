@@ -1,12 +1,36 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import AOS from 'aos';
+import { supabase } from '../lib/supabaseClient';
 
 const Home = () => {
+    const [platformStats, setPlatformStats] = useState({
+        activeLearners: null,
+        publishedCourses: null,
+        totalLessons: null
+    });
+
     useEffect(() => {
         // Only refresh AOS, do not re-init (already initialized globally in main.jsx or index.html)
         AOS.refresh();
+
+        // Fetch aggregate platform counts via secure SECURITY DEFINER RPC (zero PII exposed)
+        const fetchPlatformStats = async () => {
+            try {
+                const { data, error } = await supabase.rpc('get_public_platform_stats');
+                if (!error && data) {
+                    setPlatformStats({
+                        activeLearners: typeof data.active_learners === 'number' ? data.active_learners : null,
+                        publishedCourses: typeof data.published_courses === 'number' ? data.published_courses : null,
+                        totalLessons: typeof data.total_lessons === 'number' ? data.total_lessons : null
+                    });
+                }
+            } catch {
+                // Keep null fallback if RPC is not yet deployed
+            }
+        };
+        fetchPlatformStats();
 
         // Hash scroll: when navigating from another page with hash (e.g. /#ecosystem)
         const hash = window.location.hash;
@@ -18,7 +42,6 @@ const Home = () => {
         }
 
         let typingTimeoutId;
-        let counterIntervals = [];
 
         // Typing animation
         const typedTextElement = document.querySelector('.typed-text');
@@ -61,102 +84,8 @@ const Home = () => {
             typingTimeoutId = setTimeout(type, 1000);
         }
 
-        // Counter Animations
-        const animateCounter = (counterElement, target, suffix = '', duration = 2000) => {
-            let start = 0;
-            if (target === 0) {
-                counterElement.textContent = "0" + suffix;
-                return;
-            }
-            const stepTime = Math.max(1, Math.abs(Math.floor(duration / target)));
-            const timer = setInterval(() => {
-                start += 1;
-                if (start >= target) {
-                    start = target;
-                    clearInterval(timer);
-                    counterElement.textContent = start + (counterElement.dataset.suffixAfter === 'true' ? '+' : suffix);
-                } else {
-                    counterElement.textContent = start + suffix;
-                }
-            }, stepTime);
-            counterIntervals.push(timer);
-        };
-
-        const animateCounterK = (counterElement, targetK, duration = 2000) => {
-            let start = 0;
-            const target = targetK * 1000;
-            const frameDuration = 16;
-            const totalFrames = duration / frameDuration;
-            const increment = Math.max(1, Math.floor(target / totalFrames));
-
-            const timer = setInterval(() => {
-                start += increment;
-                if (start >= target) {
-                    start = target;
-                    clearInterval(timer);
-                }
-                const displayVal = Math.floor(start / 1000);
-                counterElement.textContent = displayVal.toLocaleString() + 'K+';
-            }, frameDuration);
-            counterIntervals.push(timer);
-        };
-
-        const handleIntersection = (entries, observer) => {
-            entries.forEach(entry => {
-                if (entry.isIntersecting) {
-                    const element = entry.target;
-
-                    // Animate standard counters
-                    const counters = element.querySelectorAll('.counter:not(.animated)');
-                    counters.forEach(counter => {
-                        const target = +counter.getAttribute('data-count');
-                        const suffix = counter.getAttribute('data-suffix') || '';
-                        animateCounter(counter, target, suffix);
-                        counter.classList.add('animated');
-                    });
-
-                    // Animate 'K' counters
-                    const countersK = element.querySelectorAll('.counter-k:not(.animated)');
-                    countersK.forEach(counterK => {
-                        const targetK = +counterK.getAttribute('data-count');
-                        animateCounterK(counterK, targetK);
-                        counterK.classList.add('animated');
-                    });
-
-                    // Animate community counter specifically if needed
-                    const communityCount = element.querySelector('#communityCount:not(.animated)');
-                    if (communityCount) {
-                        const target = 10000;
-                        let start = 0;
-                        const duration = 2000;
-                        const frameDuration = 16;
-                        const totalFrames = duration / frameDuration;
-                        const increment = Math.max(50, Math.floor(target / totalFrames));
-                        const timer = setInterval(() => {
-                            start += increment;
-                            if (start >= target) {
-                                start = target;
-                                clearInterval(timer);
-                            }
-                            communityCount.textContent = start.toLocaleString() + '+';
-                        }, frameDuration);
-                        counterIntervals.push(timer);
-                        communityCount.classList.add('animated');
-                    }
-
-                    observer.unobserve(element);
-                }
-            });
-        };
-
-        const observer = new IntersectionObserver(handleIntersection, { threshold: 0.3 });
-        const sectionsToObserve = document.querySelectorAll('#impact, #community');
-        sectionsToObserve.forEach(sec => observer.observe(sec));
-
         return () => {
             if (typingTimeoutId) clearTimeout(typingTimeoutId);
-            counterIntervals.forEach(clearInterval);
-            observer.disconnect();
         };
     }, []);
 
@@ -176,7 +105,7 @@ const Home = () => {
                             Igniting Minds. Engineering <span className="typed-text"></span><span className="cursor">&nbsp;</span>
                         </h1>
                         <p className="lead mb-5 mx-auto" style={{ maxWidth: '750px', fontSize: '1.25rem' }}>
-                            Transform your potential into proven expertise. Master AI, Cybersecurity, and Development through "CURATED LEARNING PATH" integrated in our platform.
+                            Master AI, Cybersecurity, and Full-Stack Development through curated learning paths, hands-on labs, and real-world engineering projects.
                         </p>
                         <div className="d-flex flex-wrap gap-4 justify-content-center mb-5">
                             <Link to="/signup" className="btn btn-gradient btn-lg text-white px-5 py-3 shadow-lg rounded-pill" style={{ fontSize: '1.1rem' }}>Start Your Journey</Link>
@@ -203,10 +132,10 @@ const Home = () => {
             {/* Featured In / Partners Section */}
             <section className="featured-section">
                 <div className="container text-center">
-                    <h5 data-aos="fade-up" className="text-center text-uppercase text-muted small tracking-wider mb-3" style={{ letterSpacing: '2px' }}>In Partnership With</h5>
+                    <p data-aos="fade-up" className="text-center text-uppercase text-muted small tracking-wider mb-3 fw-semibold" style={{ letterSpacing: '2px' }}>In Partnership With</p>
                     <div className="partner-logos justify-content-center align-items-center gap-4" data-aos="fade-up" data-aos-delay="100">
                         <div className="partner-logo p-2 d-flex align-items-center gap-2">
-                            <img src="/scda.webp" alt="SCDA Partner" style={{ height: '45px', objectFit: 'contain' }} />
+                            <img src="/scda.webp" alt="SCDA Partner" width="45" height="45" style={{ width: '45px', height: '45px', objectFit: 'contain' }} />
                         </div>
                     </div>
                     <p className="text-muted small mt-3 mb-0" data-aos="fade-up" data-aos-delay="200" style={{ fontSize: '0.85rem' }}>
@@ -229,28 +158,28 @@ const Home = () => {
                         <div className="col-md-6 col-lg-3 d-flex" data-aos="fade-up" data-aos-delay="300">
                             <div className="why-item w-100">
                                 <div className="icon-circle"><i className="fas fa-layer-group"></i></div>
-                                <h5>Integrated Ecosystem</h5>
+                                <h3 className="h5">Integrated Ecosystem</h3>
                                 <p>One platform combining AI-powered learning, secure development labs, and a vibrant global community.</p>
                             </div>
                         </div>
                         <div className="col-md-6 col-lg-3 d-flex" data-aos="fade-up" data-aos-delay="400">
                             <div className="why-item w-100">
                                 <div className="icon-circle"><i className="fas fa-rocket"></i></div>
-                                <h5>Accelerated Learning Curve</h5>
+                                <h3 className="h5">Accelerated Learning Curve</h3>
                                 <p>Master in-demand skills faster with personalized paths, AI tutors, and hands-on project sprints.</p>
                             </div>
                         </div>
                         <div className="col-md-6 col-lg-3 d-flex" data-aos="fade-up" data-aos-delay="500">
                             <div className="why-item w-100">
                                 <div className="icon-circle"><i className="fas fa-briefcase"></i></div>
-                                <h5>Industry-Ready Outcomes</h5>
+                                <h3 className="h5">Industry-Ready Outcomes</h3>
                                 <p>Build a portfolio of real-world projects, gain practical experience, and connect with hiring partners.</p>
                             </div>
                         </div>
                         <div className="col-md-6 col-lg-3 d-flex" data-aos="fade-up" data-aos-delay="600">
                             <div className="why-item w-100">
                                 <div className="icon-circle"><i className="fas fa-infinity"></i></div>
-                                <h5>Continuous Innovation</h5>
+                                <h3 className="h5">Continuous Innovation</h3>
                                 <p>Stay ahead with access to emerging technologies, research insights, and lifetime community support.</p>
                             </div>
                         </div>
@@ -272,21 +201,21 @@ const Home = () => {
                         <div className="col-lg-4" data-aos="fade-up" data-aos-delay="300">
                             <div className="approach-step h-100">
                                 <i className="fas fa-chalkboard-teacher approach-icon"></i>
-                                <h5>1. AI-Powered Learning</h5>
+                                <h3 className="h5">1. AI-Powered Learning</h3>
                                 <p>Personalized curriculum, adaptive learning paths, and AI tutors provide foundational knowledge efficiently.</p>
                             </div>
                         </div>
                         <div className="col-lg-4" data-aos="fade-up" data-aos-delay="400">
                             <div className="approach-step h-100">
                                 <i className="fas fa-flask approach-icon"></i>
-                                <h5>2. Secure Lab Application</h5>
+                                <h3 className="h5">2. Secure Lab Application</h3>
                                 <p>Apply skills in realistic, secure sandbox environments (SecLab & AI Forge) with expert mentorship.</p>
                             </div>
                         </div>
                         <div className="col-lg-4" data-aos="fade-up" data-aos-delay="500">
                             <div className="approach-step h-100">
                                 <i className="fas fa-project-diagram approach-icon"></i>
-                                <h5>3. Collaborative Projects</h5>
+                                <h3 className="h5">3. Collaborative Projects</h3>
                                 <p>Work on real-world challenges individually or in teams, building portfolio pieces via PcCharm Connect.</p>
                             </div>
                         </div>
@@ -310,7 +239,7 @@ const Home = () => {
                             <div className="glass-card ecosystem-card w-100 border-teal">
                                 <div className="icon-circle"><i className="fas fa-graduation-cap"></i></div>
                                 <div>
-                                    <h5>PcCharm Academy</h5>
+                                    <h3 className="h5">PcCharm Academy</h3>
                                     <p>Future-proof your skills with cutting-edge courses in AI, Cybersecurity, Development, and more.</p>
                                 </div>
                                 <Link to="/academy">Explore Courses <i className="fas fa-arrow-right" aria-hidden="true"></i></Link>
@@ -320,7 +249,7 @@ const Home = () => {
                             <div className="glass-card ecosystem-card w-100 border-teal">
                                 <div className="icon-circle"><i className="fas fa-users"></i></div>
                                 <div>
-                                    <h5>PcCharm Connect</h5>
+                                    <h3 className="h5">PcCharm Connect</h3>
                                     <p>Collaborate on projects, find mentors, join special interest groups, and network globally.</p>
                                 </div>
                                 <Link to="/connect">Join the Network <i className="fas fa-arrow-right" aria-hidden="true"></i></Link>
@@ -333,10 +262,10 @@ const Home = () => {
                                 <span className="badge bg-warning text-dark position-absolute top-0 end-0 m-3">Coming Soon</span>
                                 <div className="icon-circle opacity-75"><i className="fas fa-brain"></i></div>
                                 <div>
-                                    <h5 className="opacity-75">PcCharm AI Forge</h5>
+                                    <h3 className="h5 opacity-75">PcCharm AI Forge</h3>
                                     <p className="opacity-75">Develop, train, and deploy AI models using our powerful tools, datasets, and cloud infrastructure.</p>
                                 </div>
-                                <Link to="/aiforge" className="text-muted">See the Vision <i className="fas fa-arrow-right" aria-hidden="true"></i></Link>
+                                <Link to="/aiforge" className="text-muted">Explore AI Forge <i className="fas fa-arrow-right" aria-hidden="true"></i></Link>
                             </div>
                         </div>
                         <div className="col-md-6 col-lg-4 d-flex" data-aos="fade-up" data-aos-delay="600">
@@ -344,10 +273,10 @@ const Home = () => {
                                 <span className="badge bg-warning text-dark position-absolute top-0 end-0 m-3">Coming Soon</span>
                                 <div className="icon-circle opacity-75"><i className="fas fa-shield-alt"></i></div>
                                 <div>
-                                    <h5 className="opacity-75">PcCharm SecLab</h5>
+                                    <h3 className="h5 opacity-75">PcCharm SecLab</h3>
                                     <p className="opacity-75">Hone your cybersecurity skills in hyper-realistic simulated environments and capture-the-flag challenges.</p>
                                 </div>
-                                <Link to="/seclab" className="text-muted">See the Vision <i className="fas fa-arrow-right" aria-hidden="true"></i></Link>
+                                <Link to="/seclab" className="text-muted">Explore SecLab <i className="fas fa-arrow-right" aria-hidden="true"></i></Link>
                             </div>
                         </div>
                         <div className="col-md-6 col-lg-4 d-flex" data-aos="fade-up" data-aos-delay="700">
@@ -355,10 +284,10 @@ const Home = () => {
                                 <span className="badge bg-warning text-dark position-absolute top-0 end-0 m-3">Coming Soon</span>
                                 <div className="icon-circle opacity-75"><i className="fas fa-briefcase"></i></div>
                                 <div>
-                                    <h5 className="opacity-75">PcCharm Pro Services</h5>
+                                    <h3 className="h5 opacity-75">PcCharm Pro Services</h3>
                                     <p className="opacity-75">Leverage our expert talent and platform capabilities for your enterprise projects and solutions.</p>
                                 </div>
-                                <Link to="/proservices" className="text-muted">See the Vision <i className="fas fa-arrow-right" aria-hidden="true"></i></Link>
+                                <Link to="/proservices" className="text-muted">Explore Pro Services <i className="fas fa-arrow-right" aria-hidden="true"></i></Link>
                             </div>
                         </div>
                     </div>
@@ -379,7 +308,7 @@ const Home = () => {
                         <div className="col-lg-4 d-flex" data-aos="fade-up" data-aos-delay="300">
                             <div className="solution-card w-100">
                                 <div className="icon-bg"><i className="fas fa-user-graduate"></i></div>
-                                <h4>For Individuals</h4>
+                                <h3 className="h4">For Individuals</h3>
                                 <p>Launch or advance your tech career with targeted skills, portfolio projects, and job placement support.</p>
                                 <ul className="list-unstyled">
                                     <li><i className="fas fa-check text-teal me-2"></i>Personalized Learning Paths</li>
@@ -393,7 +322,7 @@ const Home = () => {
                         <div className="col-lg-4 d-flex" data-aos="fade-up" data-aos-delay="400">
                             <div className="solution-card w-100">
                                 <div className="icon-bg"><i className="fas fa-building"></i></div>
-                                <h4>For Enterprises</h4>
+                                <h3 className="h4">For Enterprises</h3>
                                 <p>Upskill your workforce, source top talent, or leverage our Pro Services for custom tech solutions.</p>
                                 <ul className="list-unstyled">
                                     <li><i className="fas fa-check text-teal me-2"></i>Customized Corporate Training</li>
@@ -401,13 +330,13 @@ const Home = () => {
                                     <li><i className="fas fa-check text-teal me-2"></i>Project Outsourcing & Co-development</li>
                                     <li><i className="fas fa-check text-teal me-2"></i>Secure Platform for Internal R&D</li>
                                 </ul>
-                                <a href="#" className="learn-more">Business Solutions <i className="fas fa-arrow-right ms-1"></i></a>
+                                <Link to="/proservices" className="learn-more">Business Solutions <i className="fas fa-arrow-right ms-1"></i></Link>
                             </div>
                         </div>
                         <div className="col-lg-4 d-flex" data-aos="fade-up" data-aos-delay="500">
                             <div className="solution-card w-100">
                                 <div className="icon-bg"><i className="fas fa-university"></i></div>
-                                <h4>For Institutions</h4>
+                                <h3 className="h4">For Institutions</h3>
                                 <p>Partner with PcCharm to integrate cutting-edge curriculum, labs, and career services into your programs.</p>
                                 <ul className="list-unstyled">
                                     <li><i className="fas fa-check text-teal me-2"></i>Curriculum Licensing & Integration</li>
@@ -415,7 +344,7 @@ const Home = () => {
                                     <li><i className="fas fa-check text-teal me-2"></i>Faculty Training & Support</li>
                                     <li><i className="fas fa-check text-teal me-2"></i>Student Career Pathways</li>
                                 </ul>
-                                <a href="#" className="learn-more">Academic Partnerships <i className="fas fa-arrow-right ms-1"></i></a>
+                                <Link to="/connect" className="learn-more">Academic Partnerships <i className="fas fa-arrow-right ms-1"></i></Link>
                             </div>
                         </div>
                     </div>
@@ -437,25 +366,31 @@ const Home = () => {
                     <div className="row text-center gy-4 justify-content-center">
                         <div className="col-md-4" data-aos="fade-up" data-aos-delay="300">
                             <div className="stat-item">
-                                <span className="stat-number counter" data-count="25" data-suffix-after="true">0</span>
-                                <span className="stat-label d-block">Interactive Courses & Tracks</span>
+                                <span className="stat-number text-teal" style={{ minHeight: '3.2rem', display: 'inline-block' }}>
+                                    {platformStats.activeLearners !== null ? platformStats.activeLearners.toLocaleString() : '—'}
+                                </span>
+                                <span className="stat-label d-block">Active Learners</span>
                             </div>
                         </div>
                         <div className="col-md-4" data-aos="fade-up" data-aos-delay="400">
                             <div className="stat-item">
-                                <span className="stat-number counter" data-count="100" data-suffix="%">0%</span>
-                                <span className="stat-label d-block">Hands-On Practical Learning</span>
+                                <span className="stat-number text-teal" style={{ minHeight: '3.2rem', display: 'inline-block' }}>
+                                    {platformStats.publishedCourses !== null ? platformStats.publishedCourses.toLocaleString() : '—'}
+                                </span>
+                                <span className="stat-label d-block">Published Courses</span>
                             </div>
                         </div>
                         <div className="col-md-4" data-aos="fade-up" data-aos-delay="500">
                             <div className="stat-item">
-                                <span className="stat-number text-teal">Early Access</span>
-                                <span className="stat-label d-block">Founding Member Cohort</span>
+                                <span className="stat-number text-teal" style={{ minHeight: '3.2rem', display: 'inline-block' }}>
+                                    {platformStats.totalLessons !== null ? platformStats.totalLessons.toLocaleString() : '—'}
+                                </span>
+                                <span className="stat-label d-block">Structured Lessons</span>
                             </div>
                         </div>
                     </div>
                     <div className="case-study-highlight text-center mt-5" data-aos="fade-up" data-aos-delay="600">
-                        <h5>Founding Vision</h5>
+                        <h3 className="h5">Founding Vision</h3>
                         <p className="mt-3">We are actively refining our curriculum in Web Development, Cybersecurity, and AI with our initial cohort of early members.</p>
                         <Link to="/signup" className="btn btn-sm btn-gradient text-white mt-2">Join Founding Cohort</Link>
                     </div>
@@ -476,21 +411,21 @@ const Home = () => {
                         <div className="col-md-4" data-aos="fade-up" data-aos-delay="300">
                             <div className="tech-item">
                                 <i className="fas fa-robot tech-icon"></i>
-                                <h5>Proprietary AI Engine</h5>
+                                <h3 className="h5">Proprietary AI Engine</h3>
                                 <p>Drives personalized learning, provides intelligent feedback, and powers our AI development tools.</p>
                             </div>
                         </div>
                         <div className="col-md-4" data-aos="fade-up" data-aos-delay="400">
                             <div className="tech-item">
                                 <i className="fas fa-cloud tech-icon"></i>
-                                <h5>Scalable Cloud Infrastructure</h5>
+                                <h3 className="h5">Scalable Cloud Infrastructure</h3>
                                 <p>Ensures seamless access to labs, resources, and collaborative tools from anywhere in the world.</p>
                             </div>
                         </div>
                         <div className="col-md-4" data-aos="fade-up" data-aos-delay="500">
                             <div className="tech-item">
                                 <i className="fas fa-lock tech-icon"></i>
-                                <h5>Zero-Trust Security</h5>
+                                <h3 className="h5">Zero-Trust Security</h3>
                                 <p>Protects user data and provides secure environments for sensitive cybersecurity training and R&D.</p>
                             </div>
                         </div>
@@ -502,10 +437,12 @@ const Home = () => {
             <section id="community" className="bg-primary-dark deferred-section">
                 <div className="container text-center">
                     <span className="section-subtitle" data-aos="fade-up">Global Network</span>
-                    <h2 className="mb-4 section-title" data-aos="fade-up" data-aos-delay="100">Join the PcCharm Founding Cohort</h2>
-                    <p className="mb-4 lead" data-aos="fade-up" data-aos-delay="200">Connect, collaborate, learn, and grow with early adopters, mentors, and fellow tech enthusiasts.</p>
-                    <div className="community-count text-teal" data-aos="fade-up" data-aos-delay="300" style={{ fontSize: '2.5rem', fontWeight: 700 }}>Early Access</div>
-                    <p className="mb-4" data-aos="fade-up" data-aos-delay="400">Be among the founding members shaping our upcoming AI Forge & SecLab features!</p>
+                    <h2 className="mb-4 section-title" data-aos="fade-up" data-aos-delay="100">Join the PcCharm Community</h2>
+                    <p className="mb-4 lead" data-aos="fade-up" data-aos-delay="200">Connect, collaborate, learn, and grow with mentors and fellow tech builders.</p>
+                    <div className="community-count text-teal" data-aos="fade-up" data-aos-delay="300" style={{ fontSize: '2.5rem', fontWeight: 700, minHeight: '3.2rem' }}>
+                        {platformStats.activeLearners !== null ? `${platformStats.activeLearners.toLocaleString()} Active Learners` : 'Growing Community'}
+                    </div>
+                    <p className="mb-4" data-aos="fade-up" data-aos-delay="400">Be part of the builders shaping our Academy, AI Forge, and SecLab ecosystem.</p>
                     <div className="mt-4" data-aos="fade-up" data-aos-delay="500">
                         <Link to="/connect" className="btn btn-gradient text-white">Join PcCharm Connect</Link>
                     </div>

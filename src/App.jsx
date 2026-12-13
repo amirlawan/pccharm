@@ -41,10 +41,10 @@ function AppContent() {
             <img
               src="/icon.webp"
               alt="PcCharm Logo"
-              width="60"
+              width="54"
               height="60"
               fetchpriority="high"
-              style={{ width: 60, height: 60, animation: 'pulse 2s infinite ease-in-out' }}
+              style={{ width: 54, height: 60, animation: 'pulse 2s infinite ease-in-out' }}
             />
             <div className="loader"></div>
           </div>

@@ -31,7 +31,7 @@ const Navbar = () => {
             <div className="container">
                 <Link className="navbar-brand" to="/">
                     {/* Note: Ensure icon.webp is in public folder */}
-                    <img src="/icon.webp" alt="PcCharm Logo" width="40" height="40" />
+                    <img src="/icon.webp" alt="PcCharm Logo" width="36" height="40" />
                     PcCharm™
                 </Link>
                 <button className="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">

@@ -76,12 +76,17 @@ const QuizSection = ({ questions, onPass, onFail, isCompleted }) => {
 
     return (
         <div className="glass-card p-4 mt-4">
-            <div className="alert alert-info d-flex align-items-center mb-4 border-0" style={{ background: 'rgba(var(--bs-info-rgb), 0.1)' }}>
-                <i className="fas fa-info-circle text-info fs-4 me-3"></i>
-                <div>
-                    <h6 className="mb-1 text-info">Complete this quiz to mark lesson done.</h6>
-                    <small className="text-muted">Pass rate: {PASS_THRESHOLD}%</small>
+            <div className="alert alert-info d-flex align-items-center justify-content-between flex-wrap gap-2 mb-4 border-0" style={{ background: 'rgba(var(--bs-info-rgb), 0.1)' }}>
+                <div className="d-flex align-items-center">
+                    <i className="fas fa-info-circle text-info fs-4 me-3" aria-hidden="true"></i>
+                    <div>
+                        <h6 className="mb-1 text-info">Complete this assessment to mark the lesson complete.</h6>
+                        <small className="text-muted">Pass threshold: {PASS_THRESHOLD}%</small>
+                    </div>
                 </div>
+                <span className="badge bg-dark border border-info border-opacity-25 text-info px-3 py-2">
+                    {Object.keys(answers).length} / {questions.length} answered
+                </span>
             </div>
 
             {isCompleted && !showResults && (
@@ -107,9 +112,13 @@ const QuizSection = ({ questions, onPass, onFail, isCompleted }) => {
                                 {score < PASS_THRESHOLD && ` - Need ${PASS_THRESHOLD}% to pass`}
                             </p>
                         </div>
-                        {score < PASS_THRESHOLD && (
+                        {score < PASS_THRESHOLD ? (
                             <button className="btn btn-warning btn-sm" onClick={handleRetry}>
                                 Try Again
+                            </button>
+                        ) : (
+                            <button className="btn btn-outline-light btn-sm" onClick={handleRetry}>
+                                Retake Quiz
                             </button>
                         )}
                     </div>
@@ -158,6 +167,11 @@ const QuizSection = ({ questions, onPass, onFail, isCompleted }) => {
                                 );
                             })}
                         </div>
+                        {submitted && q.explanation && (
+                            <div className="mt-3 p-2 px-3 rounded small text-light" style={{ background: 'rgba(13, 202, 240, 0.08)', borderLeft: '3px solid #0dcaf0' }}>
+                                <strong className="text-info me-1">Explanation:</strong> {q.explanation}
+                            </div>
+                        )}
                     </div>
                 ))}
             </div>

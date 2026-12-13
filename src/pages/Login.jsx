@@ -74,7 +74,7 @@ const Login = () => {
                 <img
                     src="/icon.webp"
                     alt="PcCharm Logo"
-                    width="60"
+                    width="54"
                     height="60"
                     fetchpriority="high"
                     className="preloader-logo"
