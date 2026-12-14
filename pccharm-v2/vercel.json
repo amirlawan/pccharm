@@ -8,6 +8,7 @@
     { "source": "/connect", "destination": "/connect.html" },
     { "source": "/proservices", "destination": "/proservices.html" },
     { "source": "/blog", "destination": "/blog.html" },
+    { "source": "/blog/:slug", "destination": "/index.html" },
     { "source": "/community", "destination": "/community.html" },
     { "source": "/privacy", "destination": "/privacy.html" },
     { "source": "/terms", "destination": "/terms.html" },

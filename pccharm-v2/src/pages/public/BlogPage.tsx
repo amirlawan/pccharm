@@ -1,16 +1,17 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Search, Clock, BookOpen, FileText } from 'lucide-react';
+import { Link, useParams } from 'react-router-dom';
+import { Search, Clock, BookOpen, FileText, ArrowLeft } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
 import { sanitizeLessonHtml } from '../../lib/sanitize';
-import { ModalDialog } from '../../components/ui/ModalDialog';
+import { usePageMeta } from '../../hooks/usePageMeta';
 import type { BlogPost } from '../../types/database';
 
 export const BlogPage: React.FC = () => {
+  const { slug } = useParams<{ slug?: string }>();
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState('All');
   const [posts, setPosts] = useState<BlogPost[]>([]);
   const [loading, setLoading] = useState(true);
-  const [activePost, setActivePost] = useState<BlogPost | null>(null);
 
   useEffect(() => {
     supabase
@@ -25,6 +26,68 @@ export const BlogPage: React.FC = () => {
         setLoading(false);
       });
   }, []);
+
+  const activePost = useMemo(
+    () => (slug ? posts.find((p) => p.slug === slug) ?? null : null),
+    [posts, slug]
+  );
+
+  usePageMeta(
+    activePost
+      ? {
+          title: `${activePost.title} | PcCharm™ Engineering Notes`,
+          description:
+            activePost.excerpt ||
+            'Technical article and engineering dispatch from PcCharm™.',
+          path: `/blog/${activePost.slug}`,
+        }
+      : slug && !loading
+        ? {
+            title: 'Article Not Found | PcCharm™',
+            description: 'The requested engineering note could not be found.',
+            path: `/blog/${slug}`,
+            noIndex: true,
+          }
+        : {
+            title: 'Engineering Blog & Notes | PcCharm™',
+            description:
+              'Technical articles, release notes, and engineering guides from the PcCharm™ studio.',
+            path: '/blog',
+          }
+  );
+
+  useEffect(() => {
+    if (!activePost) return;
+    const scriptId = 'blog-article-jsonld';
+    let script = document.getElementById(scriptId) as HTMLScriptElement | null;
+    if (!script) {
+      script = document.createElement('script');
+      script.id = scriptId;
+      script.type = 'application/ld+json';
+      document.head.appendChild(script);
+    }
+    script.textContent = JSON.stringify({
+      '@context': 'https://schema.org',
+      '@type': 'Article',
+      headline: activePost.title,
+      description: activePost.excerpt || undefined,
+      author: {
+        '@type': 'Person',
+        name: activePost.author_name || 'PcCharm Editorial',
+      },
+      publisher: {
+        '@type': 'Organization',
+        name: 'PcCharm',
+        url: 'https://pccharm.site',
+        logo: { '@type': 'ImageObject', url: 'https://pccharm.site/icon.png' },
+      },
+      datePublished: activePost.published_at || activePost.created_at || undefined,
+      mainEntityOfPage: `https://pccharm.site/blog/${activePost.slug}`,
+    });
+    return () => {
+      document.getElementById(scriptId)?.remove();
+    };
+  }, [activePost]);
 
   const categories = useMemo(
     () => [
@@ -49,6 +112,73 @@ export const BlogPage: React.FC = () => {
       return catMatch && qMatch;
     });
   }, [posts, search, category]);
+
+  if (slug) {
+    if (loading) {
+      return (
+        <div className="mx-auto max-w-3xl px-4 py-14 sm:px-6 lg:px-8">
+          <div className="h-8 w-40 animate-pulse rounded-lg bg-slate-800/70" />
+          <div className="mt-6 h-12 w-3/4 animate-pulse rounded-xl bg-slate-800/70" />
+          <div className="mt-8 h-72 animate-pulse rounded-2xl border border-slate-800 bg-[#0E1422]" />
+        </div>
+      );
+    }
+
+    if (!activePost) {
+      return (
+        <div className="mx-auto max-w-3xl px-4 py-16 sm:px-6 lg:px-8">
+          <div className="rounded-2xl border border-slate-800 bg-[#0E1422] p-10 text-center">
+            <FileText className="mx-auto mb-3 h-8 w-8 text-slate-500" />
+            <h1 className="font-display text-2xl font-bold text-white">Article not found</h1>
+            <p className="mt-2 text-sm text-slate-400">
+              This engineering note may have been moved or unpublished.
+            </p>
+            <Link
+              to="/blog"
+              className="mt-6 inline-flex items-center gap-2 rounded-xl bg-[#FF7E5F] px-4 py-2.5 text-xs font-semibold text-[#070A12] transition hover:brightness-110"
+            >
+              <ArrowLeft className="h-4 w-4" /> Back to Engineering Notes
+            </Link>
+          </div>
+        </div>
+      );
+    }
+
+    return (
+      <article className="mx-auto max-w-3xl px-4 py-14 sm:px-6 lg:px-8">
+        <Link
+          to="/blog"
+          className="inline-flex min-h-[44px] items-center gap-2 text-xs font-semibold text-slate-400 transition hover:text-white"
+        >
+          <ArrowLeft className="h-4 w-4" /> Back to Engineering Notes
+        </Link>
+
+        <header className="mt-4 border-b border-slate-800 pb-6">
+          <div className="flex flex-wrap items-center gap-3 text-xs">
+            <span className="rounded-md border border-cyan-500/30 bg-cyan-500/10 px-2.5 py-0.5 font-mono text-cyan-300">
+              {activePost.category || 'Engineering'}
+            </span>
+            <span className="flex items-center gap-1 font-mono text-slate-400">
+              <Clock className="h-3.5 w-3.5" /> {activePost.read_time_minutes || 5} min read
+            </span>
+          </div>
+          <h1 className="mt-4 font-display text-3xl font-extrabold text-white sm:text-4xl">
+            {activePost.title}
+          </h1>
+          <p className="mt-3 text-xs text-slate-400">
+            By <span className="font-semibold text-slate-200">{activePost.author_name || 'PcCharm Editorial'}</span>
+            {' · '}
+            {activePost.published_at ? new Date(activePost.published_at).toLocaleDateString() : 'Recent'}
+          </p>
+        </header>
+
+        <div
+          className="studio-prose mt-8 text-sm leading-relaxed text-slate-300"
+          dangerouslySetInnerHTML={{ __html: sanitizeLessonHtml(activePost.content) }}
+        />
+      </article>
+    );
+  }
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 lg:px-8">
@@ -125,7 +255,11 @@ export const BlogPage: React.FC = () => {
                     <Clock className="h-3.5 w-3.5" /> {article.read_time_minutes || 5} min read
                   </span>
                 </div>
-                <h2 className="mt-4 font-display text-xl font-bold text-white">{article.title}</h2>
+                <h2 className="mt-4 font-display text-xl font-bold text-white">
+                  <Link to={`/blog/${article.slug}`} className="hover:text-[#FF7E5F] transition">
+                    {article.title}
+                  </Link>
+                </h2>
                 <p className="mt-2 text-sm leading-relaxed text-slate-400">
                   {article.excerpt || 'Click below to read the full technical dispatch.'}
                 </p>
@@ -141,39 +275,17 @@ export const BlogPage: React.FC = () => {
                     ? new Date(article.published_at).toLocaleDateString()
                     : 'Recent'}
                 </div>
-                <button
-                  type="button"
-                  onClick={() => setActivePost(article)}
-                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#FF7E5F] hover:underline"
+                <Link
+                  to={`/blog/${article.slug}`}
+                  className="inline-flex min-h-[44px] items-center gap-1.5 text-xs font-semibold text-[#FF7E5F] hover:underline"
                 >
                   <BookOpen className="h-3.5 w-3.5" /> Read Article
-                </button>
+                </Link>
               </div>
             </article>
           ))}
         </div>
       )}
-
-      <ModalDialog
-        open={Boolean(activePost)}
-        onClose={() => setActivePost(null)}
-        title={activePost?.title || ''}
-        subtitle={
-          activePost
-            ? `${activePost.category || 'Engineering'} · ${activePost.author_name || 'PcCharm'} · ${
-                activePost.read_time_minutes || 5
-              } min read`
-            : undefined
-        }
-        maxWidthClass="max-w-3xl"
-      >
-        {activePost && (
-          <div
-            className="studio-prose text-sm leading-relaxed text-slate-300"
-            dangerouslySetInnerHTML={{ __html: sanitizeLessonHtml(activePost.content) }}
-          />
-        )}
-      </ModalDialog>
     </div>
   );
 };

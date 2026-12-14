@@ -465,7 +465,7 @@ export const HomePage: React.FC = () => {
 
           <div className="mt-10 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-800 bg-[#0E1422] px-6 py-4">
             <div className="flex items-center gap-3">
-              <img src="/scda.webp" alt="SCDA Partner" className="h-10 w-10 object-contain" />
+              <img src="/scda.webp" alt="SCDA Partner" width={40} height={40} loading="lazy" className="h-10 w-10 object-contain" />
               <div>
                 <div className="text-xs font-semibold tracking-wider text-slate-300 uppercase">
                   In Partnership With SCDA

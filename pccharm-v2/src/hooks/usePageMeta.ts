@@ -156,6 +156,11 @@ export function RouteMeta() {
         title: `${username ? `@${username}` : 'Learner'} Skills Passport | PcCharm™`,
         description: 'Public engineering skills passport, completed tracks, and verified credentials on PcCharm™.',
       };
+    } else if (pathname.startsWith('/blog/')) {
+      meta = {
+        title: 'Engineering Note | PcCharm™',
+        description: 'Technical article and engineering dispatch from PcCharm™.',
+      };
     } else if (pathname.startsWith('/learn/')) {
       meta = {
         title: 'Learning Studio | PcCharm™',

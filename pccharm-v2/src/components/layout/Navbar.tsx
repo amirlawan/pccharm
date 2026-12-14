@@ -39,7 +39,7 @@ export const Navbar: React.FC = () => {
       <header className="sticky top-0 z-40 border-b border-slate-800/80 bg-[#070A12]/85 backdrop-blur-xl">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
           <Link to="/" className="flex items-center gap-2.5 text-white no-underline">
-            <img src="/icon.webp" alt="PcCharm" className="h-8 w-7 object-contain" />
+            <img src="/icon.webp" alt="PcCharm" width={28} height={32} className="h-8 w-7 object-contain" />
             <div className="flex items-baseline gap-1.5">
               <span className="font-display text-lg font-extrabold tracking-tight text-white">
                 PcCharm<sup className="text-[10px] text-[#FF7E5F]">™</sup>
@@ -198,7 +198,7 @@ export const Navbar: React.FC = () => {
               type="button"
               onClick={() => setMobileOpen((v) => !v)}
               aria-label="Toggle mobile menu"
-              className="rounded-xl border border-slate-800 bg-[#0E1422] p-2 text-slate-300 lg:hidden"
+              className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl border border-slate-800 bg-[#0E1422] p-2 text-slate-300 lg:hidden"
             >
               {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
             </button>
@@ -208,45 +208,45 @@ export const Navbar: React.FC = () => {
         {mobileOpen && (
           <div className="border-t border-slate-800 bg-[#0B1020] px-4 py-4 lg:hidden">
             <div className="flex flex-col gap-2">
-              <Link to="/" onClick={() => setMobileOpen(false)} className="rounded-lg px-3 py-2 text-sm text-slate-200 hover:bg-slate-800/60">
+              <Link to="/" onClick={() => setMobileOpen(false)} className="flex min-h-[44px] items-center rounded-lg px-3 py-2 text-sm text-slate-200 hover:bg-slate-800/60">
                 Overview
               </Link>
-              <Link to="/academy" onClick={() => setMobileOpen(false)} className="rounded-lg px-3 py-2 text-sm text-slate-200 hover:bg-slate-800/60">
+              <Link to="/academy" onClick={() => setMobileOpen(false)} className="flex min-h-[44px] items-center rounded-lg px-3 py-2 text-sm text-slate-200 hover:bg-slate-800/60">
                 Academy Catalog
               </Link>
-              <Link to="/ecosystem" onClick={() => setMobileOpen(false)} className="rounded-lg px-3 py-2 text-sm text-slate-200 hover:bg-slate-800/60">
+              <Link to="/ecosystem" onClick={() => setMobileOpen(false)} className="flex min-h-[44px] items-center rounded-lg px-3 py-2 text-sm text-slate-200 hover:bg-slate-800/60">
                 Ecosystem (AI Forge · SecLab · Connect)
               </Link>
-              <Link to="/blog" onClick={() => setMobileOpen(false)} className="rounded-lg px-3 py-2 text-sm text-slate-200 hover:bg-slate-800/60">
+              <Link to="/blog" onClick={() => setMobileOpen(false)} className="flex min-h-[44px] items-center rounded-lg px-3 py-2 text-sm text-slate-200 hover:bg-slate-800/60">
                 Engineering Notes
               </Link>
-              <Link to="/community" onClick={() => setMobileOpen(false)} className="rounded-lg px-3 py-2 text-sm text-slate-200 hover:bg-slate-800/60">
+              <Link to="/community" onClick={() => setMobileOpen(false)} className="flex min-h-[44px] items-center rounded-lg px-3 py-2 text-sm text-slate-200 hover:bg-slate-800/60">
                 Community
               </Link>
               <hr className="my-2 border-slate-800" />
               {!user ? (
                 <div className="flex gap-2">
-                  <Link to="/login" onClick={() => setMobileOpen(false)} className="flex-1 rounded-xl border border-slate-700 py-2 text-center text-sm font-medium text-white">
+                  <Link to="/login" onClick={() => setMobileOpen(false)} className="flex min-h-[44px] flex-1 items-center justify-center rounded-xl border border-slate-700 py-2 text-center text-sm font-medium text-white">
                     Sign In
                   </Link>
-                  <Link to="/signup" onClick={() => setMobileOpen(false)} className="flex-1 rounded-xl bg-[#FF7E5F] py-2 text-center text-sm font-semibold text-[#070A12]">
+                  <Link to="/signup" onClick={() => setMobileOpen(false)} className="flex min-h-[44px] flex-1 items-center justify-center rounded-xl bg-[#FF7E5F] py-2 text-center text-sm font-semibold text-[#070A12]">
                     Start Free
                   </Link>
                 </div>
               ) : (
                 <div className="flex flex-col gap-2">
-                  <Link to="/dashboard" onClick={() => setMobileOpen(false)} className="rounded-xl bg-[#FF7E5F] px-3 py-2 text-center text-sm font-semibold text-[#070A12]">
+                  <Link to="/dashboard" onClick={() => setMobileOpen(false)} className="flex min-h-[44px] items-center justify-center rounded-xl bg-[#FF7E5F] px-3 py-2 text-center text-sm font-semibold text-[#070A12]">
                     Dashboard
                   </Link>
-                  <Link to="/certificates" onClick={() => setMobileOpen(false)} className="rounded-xl border border-slate-700 px-3 py-2 text-center text-sm text-slate-200">
+                  <Link to="/certificates" onClick={() => setMobileOpen(false)} className="flex min-h-[44px] items-center justify-center rounded-xl border border-slate-700 px-3 py-2 text-center text-sm text-slate-200">
                     Certificates
                   </Link>
                   {canAccessAdminPanel && (
-                    <Link to="/admin" onClick={() => setMobileOpen(false)} className="rounded-xl border border-cyan-500/40 bg-cyan-500/10 px-3 py-2 text-center text-sm font-semibold text-cyan-300">
+                    <Link to="/admin" onClick={() => setMobileOpen(false)} className="flex min-h-[44px] items-center justify-center rounded-xl border border-cyan-500/40 bg-cyan-500/10 px-3 py-2 text-center text-sm font-semibold text-cyan-300">
                       {role === 'content_creator' ? 'Creator Studio' : 'Admin Control Panel'}
                     </Link>
                   )}
-                  <button type="button" onClick={handleLogout} className="rounded-xl border border-red-500/30 py-2 text-sm text-red-300">
+                  <button type="button" onClick={handleLogout} className="flex min-h-[44px] items-center justify-center rounded-xl border border-red-500/30 py-2 text-sm text-red-300">
                     Sign Out
                   </button>
                 </div>

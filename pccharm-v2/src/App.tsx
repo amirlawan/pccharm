@@ -8,18 +8,14 @@ import { Footer } from './components/layout/Footer';
 import { HelpLauncher } from './components/layout/HelpLauncher';
 import { CookieBanner } from './components/layout/CookieBanner';
 import { RouteMeta } from './hooks/usePageMeta';
+import { HomePage } from './pages/public/HomePage';
+import { BlogPage } from './pages/public/BlogPage';
 
-const HomePage = React.lazy(() =>
-  import('./pages/public/HomePage').then((m) => ({ default: m.HomePage }))
-);
 const AcademyPage = React.lazy(() =>
   import('./pages/academy/AcademyPage').then((m) => ({ default: m.AcademyPage }))
 );
 const EcosystemPage = React.lazy(() =>
   import('./pages/public/EcosystemPage').then((m) => ({ default: m.EcosystemPage }))
-);
-const BlogPage = React.lazy(() =>
-  import('./pages/public/BlogPage').then((m) => ({ default: m.BlogPage }))
 );
 const CommunityPage = React.lazy(() =>
   import('./pages/public/CommunityPage').then((m) => ({ default: m.CommunityPage }))
@@ -84,9 +80,9 @@ function AppShell() {
       <main id="main-content" tabIndex={-1} className="flex-1 outline-none">
         <Suspense
           fallback={
-            <div className="flex min-h-[60vh] flex-col items-center justify-center gap-3">
-              <img src="/icon.webp" alt="PcCharm" className="h-10 w-9 animate-pulse" />
-              <span className="font-mono text-xs text-slate-400">Loading workspace...</span>
+            <div className="flex min-h-[60vh] flex-col items-center justify-center gap-3" aria-busy="true">
+              <img src="/icon.webp" alt="PcCharm" width={36} height={40} className="h-10 w-9 animate-pulse" />
+              <span className="font-mono text-xs text-slate-400">Loading page...</span>
             </div>
           }
         >
@@ -99,6 +95,7 @@ function AppShell() {
             <Route path="/connect" element={<EcosystemPage variant="connect" />} />
             <Route path="/proservices" element={<EcosystemPage variant="proservices" />} />
             <Route path="/blog" element={<BlogPage />} />
+            <Route path="/blog/:slug" element={<BlogPage />} />
             <Route path="/community" element={<CommunityPage />} />
             <Route path="/privacy" element={<PrivacyPage />} />
             <Route path="/terms" element={<TermsPage />} />

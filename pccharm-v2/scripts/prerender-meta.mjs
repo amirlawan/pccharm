@@ -209,13 +209,73 @@ const ROUTES = [
   },
 ];
 
+function loadEnvFile() {
+  const envPath = path.resolve(process.cwd(), '.env');
+  if (!fs.existsSync(envPath)) return;
+  const lines = fs.readFileSync(envPath, 'utf8').split(/\r?\n/);
+  for (const line of lines) {
+    const trimmed = line.trim();
+    if (!trimmed || trimmed.startsWith('#')) continue;
+    const eqIdx = trimmed.indexOf('=');
+    if (eqIdx === -1) continue;
+    const key = trimmed.slice(0, eqIdx).trim();
+    const val = trimmed.slice(eqIdx + 1).trim().replace(/^["']|["']$/g, '');
+    if (!(key in process.env)) {
+      process.env[key] = val;
+    }
+  }
+}
+
+async function fetchPublishedPosts() {
+  loadEnvFile();
+  const url = process.env.VITE_SUPABASE_URL;
+  const anonKey = process.env.VITE_SUPABASE_ANON_KEY;
+  if (!url || !anonKey) return [];
+
+  try {
+    const endpoint = `${url.replace(/\/$/, '')}/rest/v1/posts?select=slug,title,excerpt,category,author_name,published_at,created_at&status=eq.published&order=published_at.desc`;
+    const res = await fetch(endpoint, {
+      headers: {
+        apikey: anonKey,
+        Authorization: `Bearer ${anonKey}`,
+      },
+      signal: AbortSignal.timeout(5000),
+    });
+    if (!res.ok) return [];
+    const data = await res.json();
+    return Array.isArray(data) ? data.filter((p) => p && typeof p.slug === 'string' && p.slug) : [];
+  } catch {
+    return [];
+  }
+}
+
 function escapeHtml(str) {
-  return str
+  return String(str)
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;');
 }
+
+const PUBLIC_NAV_LINKS = [
+  { href: '/', label: 'Overview', changefreq: 'weekly', priority: '1.0' },
+  { href: '/academy', label: 'Academy', changefreq: 'weekly', priority: '0.9' },
+  { href: '/blog', label: 'Engineering Notes', changefreq: 'weekly', priority: '0.8' },
+  { href: '/ecosystem', label: 'Ecosystem', changefreq: 'monthly', priority: '0.7' },
+  { href: '/community', label: 'Community', changefreq: 'weekly', priority: '0.7' },
+  { href: '/aiforge', label: 'AI Forge', changefreq: 'monthly', priority: '0.7' },
+  { href: '/seclab', label: 'SecLab', changefreq: 'monthly', priority: '0.7' },
+  { href: '/connect', label: 'Connect', changefreq: 'monthly', priority: '0.6' },
+  { href: '/proservices', label: 'Pro Services', changefreq: 'monthly', priority: '0.6' },
+  { href: '/verify', label: 'Verify Certificate', changefreq: 'monthly', priority: '0.5' },
+  { href: '/privacy', label: 'Privacy Policy', changefreq: 'yearly', priority: '0.3' },
+  { href: '/terms', label: 'Terms of Service', changefreq: 'yearly', priority: '0.3' },
+];
+
+const publishedPosts = await fetchPublishedPosts();
+const navLinksHtml = PUBLIC_NAV_LINKS.map(
+  (l) => `<a href="${l.href}" style="color:#94a3b8;margin-right:1rem">${escapeHtml(l.label)}</a>`
+).join('');
 
 for (const item of ROUTES) {
   const canonical = `${SITE_URL}${item.route === '/' ? '/' : item.route}`;
@@ -277,14 +337,51 @@ for (const item of ROUTES) {
   }
   html = html.replace('</head>', `${extraHead.join('\n')}\n  </head>`);
 
-  // Provide semantic crawler-readable content inside #root (replaced cleanly by React on mount)
+  // Provide semantic crawler-readable content & internal links inside #root (replaced cleanly by React on mount)
+  const postLinksHtml =
+    item.route === '/blog' && publishedPosts.length > 0
+      ? `<section aria-label="Published articles"><ul>${publishedPosts
+          .map(
+            (p) =>
+              `<li><a href="/blog/${escapeHtml(p.slug)}">${escapeHtml(p.title)}</a></li>`
+          )
+          .join('')}</ul></section>`
+      : '';
+
   const fallbackBody = `<div id="root"><main style="max-width:56rem;margin:0 auto;padding:3rem 1.5rem;font-family:system-ui,sans-serif;color:#f1f5f9"><h1>${escapeHtml(
     item.h1
-  )}</h1><p>${escapeHtml(item.summary)}</p></main></div>`;
+  )}</h1><p>${escapeHtml(item.summary)}</p>${postLinksHtml}<nav aria-label="Site directory" style="margin-top:2rem;font-size:0.875rem">${navLinksHtml}</nav></main></div>`;
   html = html.replace('<div id="root"></div>', fallbackBody);
 
   const outPath = path.join(distDir, item.file);
   fs.writeFileSync(outPath, html, 'utf8');
 }
 
-console.log(`prerender-meta: generated ${ROUTES.length} route HTML files in dist/`);
+// Generate dynamic dist/sitemap.xml including any published blog posts
+const today = new Date().toISOString().slice(0, 10);
+const sitemapEntries = [
+  ...PUBLIC_NAV_LINKS.map((l) => ({
+    loc: `${SITE_URL}${l.href}`,
+    lastmod: today,
+    changefreq: l.changefreq,
+    priority: l.priority,
+  })),
+  ...publishedPosts.map((p) => ({
+    loc: `${SITE_URL}/blog/${p.slug}`,
+    lastmod: (p.published_at || p.created_at || today).slice(0, 10),
+    changefreq: 'monthly',
+    priority: '0.7',
+  })),
+];
+
+const sitemapXml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${sitemapEntries
+  .map(
+    (u) =>
+      `  <url>\n    <loc>${escapeHtml(u.loc)}</loc>\n    <lastmod>${u.lastmod}</lastmod>\n    <changefreq>${u.changefreq}</changefreq>\n    <priority>${u.priority}</priority>\n  </url>`
+  )
+  .join('\n')}\n</urlset>\n`;
+
+fs.writeFileSync(path.join(distDir, 'sitemap.xml'), sitemapXml, 'utf8');
+console.log(
+  `prerender-meta: generated ${ROUTES.length} route HTML files and sitemap.xml (${sitemapEntries.length} URLs) in dist/`
+);
