@@ -16,6 +16,7 @@ import {
   FileText,
   Palette,
   Compass,
+  Terminal,
 } from 'lucide-react';
 import { useAuth } from '../../features/auth/AuthContext';
 import { ToastBanner, ToastState } from '../../components/ui/Toast';
@@ -23,6 +24,7 @@ import { OverviewPanel } from './panels/OverviewPanel';
 import { UsersPanel } from './panels/UsersPanel';
 import { CoursesPanel } from './panels/CoursesPanel';
 import { LessonsPanel } from './panels/LessonsPanel';
+import { LabsPanel } from './panels/LabsPanel';
 import { TracksPanel } from './panels/TracksPanel';
 import { TaxonomyPanel } from './panels/TaxonomyPanel';
 import { PostsPanel } from './panels/PostsPanel';
@@ -38,6 +40,7 @@ export type AdminTabId =
   | 'tracks'
   | 'courses'
   | 'lessons'
+  | 'labs'
   | 'taxonomy'
   | 'posts'
   | 'users'
@@ -59,7 +62,8 @@ const ALL_TABS: TabDef[] = [
   { id: 'overview', label: 'Overview', icon: Activity, roles: ['super_admin', 'main_admin'] },
   { id: 'tracks', label: 'Career Tracks', icon: Compass, roles: ['super_admin', 'main_admin', 'content_creator'] },
   { id: 'courses', label: 'Courses', icon: GraduationCap, roles: ['super_admin', 'main_admin', 'content_creator'] },
-  { id: 'lessons', label: 'Lessons & Labs', icon: BookOpen, roles: ['super_admin', 'main_admin', 'content_creator'] },
+  { id: 'lessons', label: 'Lessons', icon: BookOpen, roles: ['super_admin', 'main_admin', 'content_creator'] },
+  { id: 'labs', label: 'Lab Library', icon: Terminal, roles: ['super_admin', 'main_admin', 'content_creator'] },
   { id: 'taxonomy', label: 'Categories & Tags', icon: Tags, roles: ['super_admin', 'main_admin', 'content_creator'] },
   { id: 'posts', label: 'Engineering Notes', icon: FileText, roles: ['super_admin', 'main_admin', 'content_creator'] },
   { id: 'users', label: 'Users & Roles', icon: Users, roles: ['super_admin', 'main_admin'] },
@@ -191,8 +195,10 @@ export const AdminPage: React.FC = () => {
               notify={notify}
               selectedCourseId={selectedCourseForLessons}
               onSelectCourse={setSelectedCourseForLessons}
+              onOpenLabs={() => setActiveTab('labs')}
             />
           )}
+          {currentTab === 'labs' && <LabsPanel notify={notify} />}
           {currentTab === 'taxonomy' && <TaxonomyPanel notify={notify} />}
           {currentTab === 'posts' && <PostsPanel notify={notify} />}
           {currentTab === 'enrollments' && <EnrollmentsPanel notify={notify} />}

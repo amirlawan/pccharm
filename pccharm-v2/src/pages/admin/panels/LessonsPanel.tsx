@@ -14,26 +14,39 @@ import { marked } from 'marked';
 import { supabase } from '../../../lib/supabase';
 import { sanitizeLessonHtml } from '../../../lib/sanitize';
 import { fetchTags } from '../../../services/taxonomyService';
+import {
+  attachLabToLesson,
+  detachLabFromLesson,
+  fetchAllLabs,
+  fetchLessonLabs,
+} from '../../../services/labsService';
 import { ModalDialog } from '../../../components/ui/ModalDialog';
 import { RichContentEditor } from '../../../components/editor/RichContentEditor';
 import { LabConfigBuilder } from '../../../components/editor/LabConfigBuilder';
-import type { Course, LabType, Lesson, TagItem } from '../../../types/database';
+import type { Course, LabType, Lesson, LessonLabLink, StandaloneLab, TagItem } from '../../../types/database';
 
 interface LessonsPanelProps {
   notify: (msg: string, type?: 'success' | 'error' | 'info') => void;
   selectedCourseId: string;
   onSelectCourse: (courseId: string) => void;
+  onOpenLabs?: () => void;
 }
 
 export const LessonsPanel: React.FC<LessonsPanelProps> = ({
   notify,
   selectedCourseId,
   onSelectCourse,
+  onOpenLabs,
 }) => {
   const [courses, setCourses] = useState<Course[]>([]);
   const [lessons, setLessons] = useState<Lesson[]>([]);
   const [allTags, setAllTags] = useState<TagItem[]>([]);
   const [selectedTagIds, setSelectedTagIds] = useState<string[]>([]);
+  const [allLabs, setAllLabs] = useState<StandaloneLab[]>([]);
+  const [labsTableAvailable, setLabsTableAvailable] = useState(false);
+  const [attachedLabs, setAttachedLabs] = useState<{ lab_id: string; is_required: boolean }[]>([]);
+  const [initialAttachedLabIds, setInitialAttachedLabIds] = useState<string[]>([]);
+  const [pickLabId, setPickLabId] = useState('');
   const [loading, setLoading] = useState(false);
 
   const [moduleModalOpen, setModuleModalOpen] = useState(false);
@@ -48,9 +61,12 @@ export const LessonsPanel: React.FC<LessonsPanelProps> = ({
     Promise.all([
       supabase.from('courses').select('id, title').order('title'),
       fetchTags(),
-    ]).then(([cRes, tgs]) => {
+      fetchAllLabs(),
+    ]).then(([cRes, tgs, labsRes]) => {
       setCourses((cRes.data as Course[]) || []);
       setAllTags(tgs);
+      setAllLabs(labsRes.data);
+      setLabsTableAvailable(!labsRes.missingTable);
     });
   }, []);
 
@@ -60,7 +76,14 @@ export const LessonsPanel: React.FC<LessonsPanelProps> = ({
       return;
     }
     setLoading(true);
-    const { data } = await supabase.from('lessons').select('*').eq('course_id', cid);
+    const { data, error } = await supabase.from('lessons').select('*').eq('course_id', cid);
+
+    if (error) {
+      notify(`Could not load lessons: ${error.message}`, 'error');
+      setLessons([]);
+      setLoading(false);
+      return;
+    }
 
     const sorted = ((data as Lesson[]) || [])
       .map((l, idx) => ({
@@ -117,7 +140,6 @@ export const LessonsPanel: React.FC<LessonsPanelProps> = ({
         content: '',
         duration_minutes: 0,
         order_index: nextOrder,
-        order: nextOrder,
       },
     ]);
 
@@ -134,6 +156,9 @@ export const LessonsPanel: React.FC<LessonsPanelProps> = ({
     const nextOrder =
       lessons.length > 0 ? Math.max(...lessons.map((l) => l.order_index || 0)) + 1 : 1;
     setSelectedTagIds([]);
+    setAttachedLabs([]);
+    setInitialAttachedLabIds([]);
+    setPickLabId('');
     setEditingLesson({
       course_id: selectedCourseId,
       title: '',
@@ -176,6 +201,20 @@ export const LessonsPanel: React.FC<LessonsPanelProps> = ({
     } catch {
       setSelectedTagIds([]);
     }
+
+    if (labsTableAvailable) {
+      const llRes = await fetchLessonLabs(lesson.id);
+      const links = llRes.data.map((l: LessonLabLink) => ({
+        lab_id: l.lab_id,
+        is_required: l.is_required,
+      }));
+      setAttachedLabs(links);
+      setInitialAttachedLabIds(links.map((l) => l.lab_id));
+      setPickLabId('');
+    } else {
+      setAttachedLabs([]);
+      setInitialAttachedLabIds([]);
+    }
   };
 
   const handleSaveLesson = async (e: React.FormEvent) => {
@@ -195,7 +234,6 @@ export const LessonsPanel: React.FC<LessonsPanelProps> = ({
       quiz_correct_index: editingLesson.quiz_correct_index || 0,
       quiz_pass_score: editingLesson.quiz_pass_score || 70,
       order_index: orderVal,
-      order: orderVal,
     };
 
     const fullPayload: Record<string, unknown> = {
@@ -203,21 +241,19 @@ export const LessonsPanel: React.FC<LessonsPanelProps> = ({
       video_source_type: editingLesson.video_source_type || 'external',
       content_json: editingLesson.content_json || {},
       has_lab: Boolean(editingLesson.has_lab),
-      lab_type: editingLesson.lab_type || null,
-      lab_config: editingLesson.lab_config || {},
-      lab_language: editingLesson.lab_language || null,
-      lab_filename: editingLesson.lab_filename || null,
-      lab_starter_code: editingLesson.lab_starter_code || null,
-      lab_instructions: editingLesson.lab_instructions || null,
+      lab_type: editingLesson.has_lab ? editingLesson.lab_type || 'web_sandbox' : null,
+      lab_config: editingLesson.has_lab ? editingLesson.lab_config || {} : {},
     };
 
     let savedId = editingLesson.id;
+    let usedFallback = false;
     let res = editingLesson.id
       ? await supabase.from('lessons').update(fullPayload).eq('id', editingLesson.id).select('id').single()
       : await supabase.from('lessons').insert([fullPayload]).select('id').single();
 
-    // Fallback gracefully on legacy DB if new lab_type/content_json columns don't exist yet
-    if (res.error) {
+    // Only retry with basePayload if the DB is missing Sprint 1/2 optional columns (e.g. video_source_type)
+    if (res.error && /column .* does not exist|schema cache/i.test(res.error.message)) {
+      usedFallback = true;
       res = editingLesson.id
         ? await supabase.from('lessons').update(basePayload).eq('id', editingLesson.id).select('id').single()
         : await supabase.from('lessons').insert([basePayload]).select('id').single();
@@ -241,9 +277,27 @@ export const LessonsPanel: React.FC<LessonsPanelProps> = ({
       } catch {
         // Ignore on legacy DB
       }
+
+      if (labsTableAvailable) {
+        const currentIds = attachedLabs.map((l) => l.lab_id);
+        const removed = initialAttachedLabIds.filter((id) => !currentIds.includes(id));
+        await Promise.all([
+          ...removed.map((id) => detachLabFromLesson(savedId, id)),
+          ...attachedLabs.map((link, idx) =>
+            attachLabToLesson(savedId, link.lab_id, idx + 1, link.is_required)
+          ),
+        ]);
+      }
     }
 
-    notify(editingLesson.id ? 'Lesson updated.' : 'Lesson created.');
+    if (usedFallback) {
+      notify(
+        'Lesson saved without lab/video metadata (run latest DB migration to enable those columns).',
+        'info'
+      );
+    } else {
+      notify(editingLesson.id ? 'Lesson updated.' : 'Lesson created.');
+    }
     setEditingLesson(null);
     loadLessons(selectedCourseId);
   };
@@ -255,17 +309,23 @@ export const LessonsPanel: React.FC<LessonsPanelProps> = ({
     const [moved] = copy.splice(index, 1);
     copy.splice(targetIdx, 0, moved);
 
-    const updated = copy.map((l, i) => ({ ...l, order_index: i + 1, order: i + 1 }));
+    const updated = copy.map((l, i) => ({ ...l, order_index: i + 1 }));
     setLessons(updated);
 
-    await Promise.all(
+    const results = await Promise.all(
       updated.map((item) =>
         supabase
           .from('lessons')
-          .update({ order_index: item.order_index, order: item.order_index })
+          .update({ order_index: item.order_index })
           .eq('id', item.id)
       )
     );
+    const failed = results.find((r) => r.error);
+    if (failed?.error) {
+      notify(`Could not save order: ${failed.error.message}`, 'error');
+      loadLessons(selectedCourseId);
+      return;
+    }
     notify('Order saved.');
   };
 
@@ -602,12 +662,199 @@ export const LessonsPanel: React.FC<LessonsPanelProps> = ({
               </div>
             </div>
 
-            <LabConfigBuilder
-              hasLab={Boolean(editingLesson.has_lab)}
-              labType={(editingLesson.lab_type as LabType) || 'web_sandbox'}
-              labConfig={editingLesson.lab_config || {}}
-              onChange={(next) => setEditingLesson({ ...editingLesson, ...next })}
-            />
+            {labsTableAvailable ? (
+              <div className="rounded-xl border border-slate-800 bg-[#0B1020] p-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="flex items-center gap-2 text-xs font-semibold text-white">
+                    <Terminal className="h-4 w-4 text-cyan-400" />
+                    Attached Labs ({attachedLabs.length})
+                  </span>
+                  {onOpenLabs && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setEditingLesson(null);
+                        onOpenLabs();
+                      }}
+                      className="rounded-lg border border-cyan-500/35 bg-cyan-500/10 px-2.5 py-1 text-[11px] font-semibold text-cyan-300 hover:bg-cyan-500/20"
+                    >
+                      + New Lab in Library
+                    </button>
+                  )}
+                </div>
+
+                <div className="mt-3 flex gap-2">
+                  <select
+                    value={pickLabId}
+                    onChange={(e) => setPickLabId(e.target.value)}
+                    className="flex-1 rounded-lg border border-slate-700 bg-[#070A12] px-3 py-2 text-xs text-white"
+                  >
+                    <option value="">-- Select a lab from library --</option>
+                    {allLabs
+                      .filter((lab) => !attachedLabs.some((a) => a.lab_id === lab.id))
+                      .map((lab) => (
+                        <option key={lab.id} value={lab.id}>
+                          [{lab.engine.toUpperCase()}] {lab.title}
+                        </option>
+                      ))}
+                  </select>
+                  <button
+                    type="button"
+                    disabled={!pickLabId}
+                    onClick={() => {
+                      if (!pickLabId) return;
+                      setAttachedLabs((prev) => [...prev, { lab_id: pickLabId, is_required: false }]);
+                      setPickLabId('');
+                    }}
+                    className="rounded-lg bg-cyan-500/20 px-3 py-2 font-semibold text-cyan-200 disabled:opacity-40"
+                  >
+                    Attach
+                  </button>
+                </div>
+
+                {attachedLabs.length > 0 && (
+                  <div className="mt-3 space-y-2">
+                    {attachedLabs.map((link) => {
+                      const lab = allLabs.find((l) => l.id === link.lab_id);
+                      return (
+                        <div
+                          key={link.lab_id}
+                          className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-800 bg-[#070A12] px-3 py-2"
+                        >
+                          <div className="flex items-center gap-2">
+                            <span className="rounded bg-cyan-500/15 px-1.5 py-0.5 font-mono text-[10px] text-cyan-300 uppercase">
+                              {lab?.engine || 'lab'}
+                            </span>
+                            <span className="font-medium text-white">
+                              {lab?.title || link.lab_id}
+                            </span>
+                          </div>
+                          <div className="flex items-center gap-3">
+                            <label className="flex items-center gap-1.5 text-[11px] text-slate-300">
+                              <input
+                                type="checkbox"
+                                checked={link.is_required}
+                                onChange={(e) =>
+                                  setAttachedLabs((prev) =>
+                                    prev.map((x) =>
+                                      x.lab_id === link.lab_id
+                                        ? { ...x, is_required: e.target.checked }
+                                        : x
+                                    )
+                                  )
+                                }
+                              />
+                              Required
+                            </label>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setAttachedLabs((prev) =>
+                                  prev.filter((x) => x.lab_id !== link.lab_id)
+                                )
+                              }
+                              className="text-red-400 hover:text-red-300"
+                            >
+                              Remove
+                            </button>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            ) : (
+              <LabConfigBuilder
+                hasLab={Boolean(editingLesson.has_lab)}
+                labType={(editingLesson.lab_type as LabType) || 'web_sandbox'}
+                labConfig={editingLesson.lab_config || {}}
+                onChange={(next) => setEditingLesson({ ...editingLesson, ...next })}
+              />
+            )}
+
+            {/* Inline Quick-Check Quiz */}
+            <div className="rounded-xl border border-slate-800 bg-[#0B1020] p-4">
+              <label className="flex items-center gap-2 text-xs font-semibold text-white">
+                <input
+                  type="checkbox"
+                  checked={Boolean(editingLesson.has_quiz)}
+                  onChange={(e) =>
+                    setEditingLesson({ ...editingLesson, has_quiz: e.target.checked })
+                  }
+                />
+                Include Quick-Check Quiz Question
+              </label>
+
+              {editingLesson.has_quiz && (
+                <div className="mt-4 space-y-3 text-xs">
+                  <div className="grid gap-3 sm:grid-cols-4">
+                    <div className="sm:col-span-3">
+                      <label className="mb-1 block text-slate-400">Question</label>
+                      <input
+                        type="text"
+                        value={editingLesson.quiz_question || ''}
+                        onChange={(e) =>
+                          setEditingLesson({ ...editingLesson, quiz_question: e.target.value })
+                        }
+                        placeholder="e.g. Which SQL clause filters rows before grouping?"
+                        className="w-full rounded-lg border border-slate-700 bg-[#070A12] px-3 py-2 text-white"
+                      />
+                    </div>
+                    <div>
+                      <label className="mb-1 block text-slate-400">Pass Score (%)</label>
+                      <input
+                        type="number"
+                        min={1}
+                        max={100}
+                        value={editingLesson.quiz_pass_score ?? 70}
+                        onChange={(e) =>
+                          setEditingLesson({
+                            ...editingLesson,
+                            quiz_pass_score: Number(e.target.value) || 70,
+                          })
+                        }
+                        className="w-full rounded-lg border border-slate-700 bg-[#070A12] px-3 py-2 text-white"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="space-y-2">
+                    <label className="block text-slate-400">
+                      Answer Options (select the correct one)
+                    </label>
+                    {[0, 1, 2, 3].map((optIdx) => {
+                      const opts = [...(editingLesson.quiz_options || ['', '', '', ''])];
+                      while (opts.length < 4) opts.push('');
+                      return (
+                        <div key={optIdx} className="flex items-center gap-2">
+                          <input
+                            type="radio"
+                            name="quiz_correct_index"
+                            checked={(editingLesson.quiz_correct_index ?? 0) === optIdx}
+                            onChange={() =>
+                              setEditingLesson({ ...editingLesson, quiz_correct_index: optIdx })
+                            }
+                            aria-label={`Mark option ${optIdx + 1} as correct`}
+                          />
+                          <input
+                            type="text"
+                            value={opts[optIdx]}
+                            onChange={(e) => {
+                              const nextOpts = [...opts];
+                              nextOpts[optIdx] = e.target.value;
+                              setEditingLesson({ ...editingLesson, quiz_options: nextOpts });
+                            }}
+                            placeholder={`Option ${optIdx + 1}`}
+                            className="flex-1 rounded-lg border border-slate-700 bg-[#070A12] px-3 py-1.5 text-white"
+                          />
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+            </div>
 
             <div className="flex justify-end gap-2">
               <button

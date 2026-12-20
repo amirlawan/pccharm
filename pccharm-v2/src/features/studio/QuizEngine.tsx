@@ -6,7 +6,7 @@ interface QuizEngineProps {
   title?: string;
   questions: TransformedQuizQuestion[];
   passScore?: number;
-  onComplete: () => void;
+  onComplete: (result?: { score: number; passed: boolean }) => void;
 }
 
 export const QuizEngine: React.FC<QuizEngineProps> = ({
@@ -138,7 +138,7 @@ export const QuizEngine: React.FC<QuizEngineProps> = ({
             {passed && (
               <button
                 type="button"
-                onClick={onComplete}
+                onClick={() => onComplete({ score: percent, passed })}
                 className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-500 px-5 py-2 text-xs font-semibold text-slate-950"
               >
                 Mark Module Passed &amp; Continue <ArrowRight className="h-3.5 w-3.5" />

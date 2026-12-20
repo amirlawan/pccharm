@@ -44,8 +44,8 @@ const LAB_TEMPLATES: Record<LabType, LabPresetTemplate> = {
     language: 'sql',
     filename: 'query.sql',
     instructions: 'Write a SELECT query ordered by title.',
-    seed_sql: 'CREATE TABLE courses (id TEXT, title TEXT, is_visible BOOLEAN);',
-    starter_code: `SELECT id, title\nFROM public.courses\nWHERE is_visible = true\nORDER BY title ASC;`,
+    seed_sql: `CREATE TABLE IF NOT EXISTS courses (id TEXT PRIMARY KEY, title TEXT, level TEXT, is_visible BOOLEAN);\nINSERT INTO courses VALUES\n  ('html', 'HTML5 Foundations', 'Beginner', true),\n  ('sql', 'PostgreSQL Mastery', 'Intermediate', true),\n  ('pentest', 'Penetration Testing', 'Expert', true)\nON CONFLICT DO NOTHING;`,
+    starter_code: `SELECT id, title, level\nFROM courses\nWHERE is_visible = true\nORDER BY title ASC;`,
     validation_rule: 'SELECT,FROM',
   },
   seclab_ctf: {
@@ -191,6 +191,21 @@ export const LabConfigBuilder: React.FC<LabConfigBuilderProps> = ({
               className="w-full rounded-lg border border-slate-700 bg-[#060911] p-3 font-mono text-xs text-cyan-200"
             />
           </div>
+
+          {labType === 'sql_pglite' && (
+            <div>
+              <label className="mb-1 block text-slate-400">
+                Seed SQL (runs before learner query in in-browser PostgreSQL)
+              </label>
+              <textarea
+                rows={4}
+                value={labConfig.seed_sql || ''}
+                onChange={(e) => emit(labType, { ...labConfig, seed_sql: e.target.value })}
+                placeholder="CREATE TABLE ...; INSERT INTO ... VALUES ...;"
+                className="w-full rounded-lg border border-slate-700 bg-[#060911] p-3 font-mono text-xs text-emerald-200"
+              />
+            </div>
+          )}
 
           {labType === 'seclab_ctf' ? (
             <div className="grid gap-3 sm:grid-cols-2">

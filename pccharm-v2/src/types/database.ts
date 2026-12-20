@@ -261,13 +261,70 @@ export interface OnboardingProfile {
 export interface LabSubmission {
   id?: string;
   user_id: string;
-  course_id: string;
-  lesson_id: string;
+  course_id?: string | null;
+  lesson_id?: string | null;
+  lab_id?: string | null;
   code: string;
+  files?: LabFile[];
   passed: boolean;
+  score?: number;
   attempts: number;
+  check_results?: LabCheckResult[];
   output_log?: string;
   updated_at?: string;
+}
+
+export type LabEngine = 'web' | 'js' | 'python' | 'sql' | 'ctf';
+
+export type LabDifficulty = 'beginner' | 'intermediate' | 'advanced';
+
+export interface LabFile {
+  path: string;
+  content: string;
+  readonly?: boolean;
+  hidden?: boolean;
+}
+
+export type LabCheck =
+  | { id: string; label: string; kind: 'code_contains'; value: string; caseSensitive?: boolean }
+  | { id: string; label: string; kind: 'code_regex'; pattern: string; flags?: string }
+  | { id: string; label: string; kind: 'stdout_equals'; expected: string }
+  | { id: string; label: string; kind: 'stdout_contains'; expected: string }
+  | { id: string; label: string; kind: 'sql_row_count'; expected: number }
+  | { id: string; label: string; kind: 'sql_matches_columns'; columns: string[] }
+  | { id: string; label: string; kind: 'ctf_flag' };
+
+export interface LabCheckResult {
+  id: string;
+  label: string;
+  passed: boolean;
+  message: string;
+}
+
+export interface StandaloneLab {
+  id: string;
+  slug: string;
+  title: string;
+  engine: LabEngine;
+  difficulty: LabDifficulty;
+  xp_reward: number;
+  instructions_md: string;
+  files: LabFile[];
+  setup_script?: string | null;
+  checks: LabCheck[];
+  hints: string[];
+  status: 'draft' | 'published' | 'archived';
+  created_by?: string | null;
+  created_at?: string;
+  updated_at?: string;
+}
+
+export interface LessonLabLink {
+  lesson_id: string;
+  lab_id: string;
+  order_index: number;
+  is_required: boolean;
+  lab?: StandaloneLab | null;
 }
 
 export interface UserActivityLog {

@@ -26,6 +26,7 @@ import {
   markLessonComplete,
   saveLessonNote,
 } from '../../services/academyService';
+import { fetchLessonLabs, getPassedLabIds } from '../../services/labsService';
 import { QuizEngine } from '../../features/studio/QuizEngine';
 import { SandboxRunner } from '../../features/studio/SandboxRunner';
 import { StudioVideoPlayer } from '../../features/studio/StudioVideoPlayer';
@@ -33,6 +34,7 @@ import { StudioCoach } from '../../features/studio/StudioCoach';
 import type {
   Course,
   Lesson,
+  LessonLabLink,
   Quiz,
   QuizOption,
   QuizQuestion,
@@ -68,6 +70,11 @@ export const CourseViewerPage: React.FC = () => {
   const [activeItem, setActiveItem] = useState<CurriculumItem | null>(null);
   const [quizQuestions, setQuizQuestions] = useState<TransformedQuizQuestion[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [passedQuizIds, setPassedQuizIds] = useState<string[]>([]);
+  const [lessonLabs, setLessonLabs] = useState<LessonLabLink[]>([]);
+  const [passedLabIds, setPassedLabIds] = useState<string[]>([]);
+  const [requiredLabWarning, setRequiredLabWarning] = useState(false);
 
   const [sidebarSearch, setSidebarSearch] = useState('');
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
@@ -84,9 +91,13 @@ export const CourseViewerPage: React.FC = () => {
   const isModuleHeader = (title?: string) => title?.toLowerCase().startsWith('module ') ?? false;
 
   useEffect(() => {
-    if (!user || !courseId) return;
+    if (!user || !courseId) {
+      setLoading(false);
+      return;
+    }
     const load = async () => {
       setLoading(true);
+      setLoadError(null);
       const [courseRes, lessonsRes, quizzesRes, prog] = await Promise.all([
         supabase.from('courses').select('*').eq('id', courseId).single(),
         supabase
@@ -101,17 +112,36 @@ export const CourseViewerPage: React.FC = () => {
         getCourseProgress(user.id, courseId),
       ]);
 
-      if (!courseRes.error && courseRes.data) {
+      if (courseRes.error) {
+        setLoadError(courseRes.error.message || 'Could not load course details.');
+      } else if (courseRes.data) {
         setCourse(courseRes.data as Course);
+      }
+
+      if (lessonsRes.error) {
+        setLoadError(lessonsRes.error.message || 'Could not load course lessons.');
       }
 
       const fetchedLessons = ((lessonsRes.data as Lesson[]) || []).sort(
         (a, b) => (a.order_index ?? a.order ?? 0) - (b.order_index ?? b.order ?? 0)
       );
       setLessons(fetchedLessons);
-      setQuizzes((quizzesRes.data as Quiz[]) || []);
+      const fetchedQuizzes = (quizzesRes.data as Quiz[]) || [];
+      setQuizzes(fetchedQuizzes);
       setCompletedIds(prog.completed_lessons);
       setProgress(prog.progress);
+
+      if (fetchedQuizzes.length > 0) {
+        const { data: attempts } = await supabase
+          .from('quiz_attempts')
+          .select('quiz_id')
+          .eq('user_id', user.id)
+          .eq('passed', true)
+          .in('quiz_id', fetchedQuizzes.map((q) => q.id));
+        if (attempts) {
+          setPassedQuizIds(Array.from(new Set(attempts.map((a: { quiz_id: string }) => a.quiz_id))));
+        }
+      }
 
       const playable = fetchedLessons.filter((l) => !isModuleHeader(l.title));
       const pool = playable.length > 0 ? playable : fetchedLessons;
@@ -199,11 +229,26 @@ export const CourseViewerPage: React.FC = () => {
       return;
     }
     const fetchQuiz = async () => {
-      const { data: qData } = await supabase
+      let { data: qData, error: qErr } = await supabase
         .from('quiz_questions')
         .select('*')
         .eq('quiz_id', activeItem.id)
-        .order('order');
+        .order('order_index', { ascending: true });
+
+      if (qErr && /column .*order_index.* does not exist/i.test(qErr.message)) {
+        const legacy = await supabase
+          .from('quiz_questions')
+          .select('*')
+          .eq('quiz_id', activeItem.id)
+          .order('order', { ascending: true });
+        qData = legacy.data;
+        qErr = legacy.error;
+      }
+
+      if (qErr) {
+        setQuizQuestions([]);
+        return;
+      }
 
       const questions = (qData as QuizQuestion[]) || [];
       if (questions.length === 0) {
@@ -248,14 +293,36 @@ export const CourseViewerPage: React.FC = () => {
         .eq('user_id', user.id)
         .eq('course_id', courseId)
         .then(() => {});
+
+      setRequiredLabWarning(false);
+      fetchLessonLabs(activeItem.id).then(async ({ data }) => {
+        setLessonLabs(data);
+        const ids = data.map((l) => l.lab_id);
+        if (ids.length > 0) {
+          const passed = await getPassedLabIds(user.id, ids);
+          setPassedLabIds(passed);
+        } else {
+          setPassedLabIds([]);
+        }
+      });
+    } else {
+      setLessonLabs([]);
+      setPassedLabIds([]);
+      setRequiredLabWarning(false);
     }
   }, [user, activeItem, courseId]);
+
+  const sanitizedHtml = useMemo(() => {
+    if (!activeItem || activeItem.itemType !== 'lesson') return '';
+    return sanitizeLessonHtml(activeItem.content);
+  }, [activeItem]);
 
   // Wrap every <pre> in the rendered lesson with a clear CODE header bar & Copy button
   useEffect(() => {
     const root = contentRef.current;
     if (!root) return;
-    const timer = setTimeout(() => {
+
+    const enhanceCodeBlocks = () => {
       const pres = root.querySelectorAll('.studio-prose pre');
       pres.forEach((pre) => {
         if (pre.parentElement?.classList.contains('studio-code-wrapper')) return;
@@ -295,9 +362,13 @@ export const CourseViewerPage: React.FC = () => {
         wrapper.appendChild(header);
         wrapper.appendChild(pre);
       });
-    }, 50);
-    return () => clearTimeout(timer);
-  }, [activeItem]);
+    };
+
+    enhanceCodeBlocks();
+    const observer = new MutationObserver(enhanceCodeBlocks);
+    observer.observe(root, { childList: true, subtree: true });
+    return () => observer.disconnect();
+  }, [activeItem, sanitizedHtml]);
 
   // Debounced cloud note save
   useEffect(() => {
@@ -314,9 +385,69 @@ export const CourseViewerPage: React.FC = () => {
     setMobileSidebarOpen(false);
   };
 
-  const handleCompleteAndNext = async () => {
+  const handleCompleteAndNext = async (
+    quizResult?: { score: number; passed: boolean },
+    bypassRequiredLab = false
+  ) => {
     if (!user || !activeItem || savingComplete) return;
+
+    // Soft-block: warn once if an attached required lab isn't passed yet
+    if (activeItem.itemType === 'lesson' && !bypassRequiredLab) {
+      const missingRequired = lessonLabs.some(
+        (ll) => ll.is_required && !passedLabIds.includes(ll.lab_id)
+      );
+      if (missingRequired) {
+        setRequiredLabWarning(true);
+        return;
+      }
+    }
+    setRequiredLabWarning(false);
     setSavingComplete(true);
+
+    if (activeItem.itemType === 'quiz') {
+      const score = quizResult?.score ?? 100;
+      const passed = quizResult?.passed ?? true;
+      await supabase.from('quiz_attempts').insert([
+        {
+          user_id: user.id,
+          quiz_id: activeItem.id,
+          score,
+          passed,
+          answers: {},
+        },
+      ]);
+      if (passed) {
+        setPassedQuizIds((prev) => (prev.includes(activeItem.id) ? prev : [...prev, activeItem.id]));
+        supabase
+          .from('user_activity_logs')
+          .insert([
+            {
+              user_id: user.id,
+              activity_type: 'quiz_pass',
+              course_id: courseId,
+              xp_earned: 30,
+            },
+          ])
+          .then(() => {});
+        confetti({
+          particleCount: 110,
+          spread: 75,
+          origin: { y: 0.65 },
+          colors: ['#FF7E5F', '#22D3EE', '#10B981', '#FDE68A'],
+        });
+        setTimeout(() => {
+          if (nextItem) {
+            handleSelectItem(nextItem);
+          } else {
+            sessionStorage.setItem('courseCompleted', 'true');
+            navigate('/dashboard');
+          }
+        }, 900);
+      }
+      setSavingComplete(false);
+      return;
+    }
+
     const result = await markLessonComplete(user.id, courseId, activeItem.id);
     if (result.success) {
       setCompletedIds(result.completedLessons);
@@ -350,11 +481,6 @@ export const CourseViewerPage: React.FC = () => {
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [prevItem, nextItem]);
-
-  const sanitizedHtml = useMemo(() => {
-    if (!activeItem || activeItem.itemType !== 'lesson') return '';
-    return sanitizeLessonHtml(activeItem.content);
-  }, [activeItem]);
 
   const downloadNotes = () => {
     if (!notes.trim() || !activeItem) return;
@@ -542,7 +668,10 @@ export const CourseViewerPage: React.FC = () => {
                       <div className="space-y-0.5 border-t border-slate-800/70 p-1.5">
                         {visibleItems.map((item) => {
                           const isActive = activeItem?.id === item.id;
-                          const done = completedIds.includes(item.id);
+                          const done =
+                            item.itemType === 'quiz'
+                              ? passedQuizIds.includes(item.id)
+                              : completedIds.includes(item.id);
                           return (
                             <button
                               key={item.id}
@@ -556,7 +685,11 @@ export const CourseViewerPage: React.FC = () => {
                             >
                               <span className="flex min-w-0 items-center gap-2">
                                 {item.itemType === 'quiz' ? (
-                                  <HelpCircle className="h-3.5 w-3.5 shrink-0 text-amber-400" />
+                                  done ? (
+                                    <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-emerald-400" />
+                                  ) : (
+                                    <HelpCircle className="h-3.5 w-3.5 shrink-0 text-amber-400" />
+                                  )
                                 ) : done ? (
                                   <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-emerald-400" />
                                 ) : (
@@ -598,9 +731,11 @@ export const CourseViewerPage: React.FC = () => {
                     {activeItem.title}
                   </h2>
                 </div>
-                {completedIds.includes(activeItem.id) && (
+                {(activeItem.itemType === 'quiz'
+                  ? passedQuizIds.includes(activeItem.id)
+                  : completedIds.includes(activeItem.id)) && (
                   <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/35 bg-emerald-500/10 px-3 py-1 font-mono text-xs text-emerald-300">
-                    <CheckCircle2 className="h-3.5 w-3.5" /> Completed
+                    <CheckCircle2 className="h-3.5 w-3.5" /> {activeItem.itemType === 'quiz' ? 'Passed' : 'Completed'}
                   </span>
                 )}
               </div>
@@ -649,11 +784,35 @@ export const CourseViewerPage: React.FC = () => {
                             correct_index: activeItem.quiz_correct_index || 0,
                           },
                         ]}
-                        onComplete={handleCompleteAndNext}
+                        onComplete={() => handleCompleteAndNext()}
                       />
                     </div>
                   )}
                 </>
+              )}
+
+              {requiredLabWarning && (
+                <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-500/40 bg-amber-500/10 p-4 text-xs text-amber-200">
+                  <span>
+                    This lesson has a <strong>required lab</strong> that hasn&apos;t been passed yet. Open the Sandbox to complete it, or continue anyway if a browser runtime is blocked.
+                  </span>
+                  <div className="flex shrink-0 items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setRightPanel('lab')}
+                      className="rounded-lg bg-amber-400 px-3 py-1.5 font-semibold text-slate-950"
+                    >
+                      Open Lab
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleCompleteAndNext(undefined, true)}
+                      className="rounded-lg border border-amber-400/50 px-3 py-1.5 font-semibold text-amber-200 hover:bg-amber-500/15"
+                    >
+                      Continue Anyway
+                    </button>
+                  </div>
+                </div>
               )}
 
               {/* Bottom Navigation Footer */}
@@ -672,7 +831,7 @@ export const CourseViewerPage: React.FC = () => {
                     <button
                       type="button"
                       disabled={savingComplete}
-                      onClick={handleCompleteAndNext}
+                      onClick={() => handleCompleteAndNext()}
                       className="inline-flex items-center gap-1.5 rounded-xl bg-[#FF7E5F] px-5 py-2.5 text-xs font-semibold text-[#070A12] transition hover:brightness-110 disabled:opacity-60"
                     >
                       <CheckCircle2 className="h-4 w-4" />
@@ -702,7 +861,9 @@ export const CourseViewerPage: React.FC = () => {
             </div>
           ) : (
             <div className="mx-auto max-w-lg rounded-2xl border border-slate-800 bg-[#0E1422] p-8 text-center text-sm text-slate-400">
-              No lessons have been published for this course yet.
+              {loadError
+                ? `Failed to load course: ${loadError}`
+                : 'No lessons have been published for this course yet.'}
             </div>
           )}
           {activeItem?.itemType === 'lesson' && (
@@ -722,6 +883,11 @@ export const CourseViewerPage: React.FC = () => {
               <SandboxRunner
                 courseId={courseId}
                 activeLesson={activeItem?.itemType === 'lesson' ? activeItem : null}
+                standaloneLab={lessonLabs[0]?.lab || null}
+                onLabPassed={(labId) => {
+                  setPassedLabIds((prev) => (prev.includes(labId) ? prev : [...prev, labId]));
+                  setRequiredLabWarning(false);
+                }}
               />
             ) : (
               <div className="flex h-full flex-col">
